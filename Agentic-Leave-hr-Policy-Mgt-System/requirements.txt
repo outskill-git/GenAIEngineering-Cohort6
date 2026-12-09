@@ -1,0 +1,37 @@
+# Flask Backend
+flask
+flask-login
+flask-wtf
+werkzeug
+python-dotenv
+
+# LLM Providers
+google-genai
+groq
+
+# LangChain
+langchain
+langchain-core
+langchain-community
+langchain-google-genai
+langchain-groq
+
+# RAG and Embeddings
+langchain-text-splitters
+langchain-huggingface
+langchain-chroma
+sentence-transformers
+chromadb
+
+# Document Processing
+pypdf
+docx2txt
+
+# Autonomous Workflows
+apscheduler
+
+# Observability
+langfuse
+
+# Testing
+pytest

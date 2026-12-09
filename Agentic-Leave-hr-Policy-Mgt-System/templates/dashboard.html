@@ -1,0 +1,456 @@
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <meta name="csrf-token"
+          content="{{ csrf_token() }}">
+
+    <title>AI HR System | AI Assistant</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='style.css') }}">
+
+</head>
+
+<body>
+
+<div class="dashboard-layout assistant-layout">
+
+    <!-- =====================================
+         SIDEBAR
+    ====================================== -->
+
+    <aside class="sidebar">
+
+        <div class="sidebar-brand">
+
+            <h2>AI HR System</h2>
+
+            <p class="sidebar-role">
+                {{ user.role | upper }} PORTAL
+            </p>
+
+        </div>
+
+
+        <!-- NEW CONVERSATION -->
+
+        <button
+            type="button"
+            id="newChatButton"
+            class="new-chat-button">
+
+            + New Conversation
+
+        </button>
+
+
+        <!-- NAVIGATION -->
+
+        <nav class="sidebar-navigation">
+
+            <a href="#assistant" class="active-nav">
+                AI Assistant
+            </a>
+
+        </nav>
+
+
+        <!-- USER PROFILE -->
+
+        <div class="sidebar-profile">
+
+            <div class="user-avatar">
+                {{ user.name[0] | upper }}
+            </div>
+
+            <h3>{{ user.name }}</h3>
+
+            <p>{{ user.employee_code }}</p>
+
+            <p>{{ user.designation or "Employee" }}</p>
+
+            <p>{{ user.department }}</p>
+
+            <p class="profile-email">
+                {{ user.email }}
+            </p>
+
+            <span class="sidebar-role">
+                {{ user.role | upper }}
+            </span>
+
+        </div>
+
+
+        <!-- LOGOUT -->
+
+        <form
+            method="POST"
+            action="{{ url_for('logout') }}">
+
+            <input
+                type="hidden"
+                name="csrf_token"
+                value="{{ csrf_token() }}">
+
+            <button
+                type="submit"
+                class="logout-button">
+
+                Logout
+
+            </button>
+
+        </form>
+
+    </aside>
+
+
+    <!-- =====================================
+         MAIN AI ASSISTANT
+    ====================================== -->
+
+    <main class="assistant-main" id="assistant">
+
+
+        <!-- HEADER -->
+
+        <header class="assistant-header">
+
+            <div class="assistant-header-info">
+
+                <div class="assistant-header-icon">
+                    AI
+                </div>
+
+                <div>
+
+                    <h2>AI Assistant</h2>
+
+                    <p>
+                        Your intelligent HR assistant
+                    </p>
+
+                </div>
+
+            </div>
+
+            <span class="role-badge">
+                {{ user.role | upper }}
+            </span>
+
+        </header>
+
+
+        <!-- =================================
+             CHAT CONTAINER
+        ================================== -->
+
+        <div class="chat-container"
+             id="chatContainer">
+
+            <div class="chat-content">
+
+
+                <!-- WELCOME SCREEN -->
+
+                <div id="welcomeSection">
+
+                    <div class="assistant-welcome">
+
+                        <div class="assistant-icon">
+                            AI
+                        </div>
+
+                        <h1>
+                            Hello, {{ user.name.split()[0] }}!
+                        </h1>
+
+                        <p>
+                            How can I help you today?
+                        </p>
+
+                        <p class="welcome-description">
+
+                            Manage your HR activities,
+                            access company policies and
+                            perform authorized operations
+                            through conversation.
+
+                        </p>
+
+                    </div>
+
+
+                    <!-- =========================
+                         EMPLOYEE SUGGESTIONS
+                    ========================== -->
+
+                    {% set employee_prompts = [
+
+                        (
+                            "view_own_leave_balance",
+                            "Leave Balance",
+                            "Show my available leave balance."
+                        ),
+
+                        (
+                            "apply_leave",
+                            "Apply for Leave",
+                            "I want to apply for leave."
+                        ),
+
+                        (
+                            "view_own_leaves",
+                            "Leave History",
+                            "Show my recent leave requests."
+                        ),
+
+                        (
+                            "create_hr_request",
+                            "HR Support",
+                            "I want to create an HR request."
+                        ),
+
+                        (
+                            "search_company_policy",
+                            "Company Policies",
+                            "Explain the company leave policy."
+                        ),
+
+                        (
+                            "view_own_hr_requests",
+                            "My HR Requests",
+                            "Show my HR requests and their status."
+                        )
+
+                    ] %}
+
+
+                    <!-- =========================
+                         MANAGER SUGGESTIONS
+                    ========================== -->
+
+                    {% set manager_prompts = [
+
+                        (
+                            "view_team_members",
+                            "My Team",
+                            "Show employees reporting to me."
+                        ),
+
+                        (
+                            "view_pending_approvals",
+                            "Pending Approvals",
+                            "Show my pending leave approvals."
+                        ),
+
+                        (
+                            "approve_leave",
+                            "Approve Leave",
+                            "Help me approve a pending leave request."
+                        ),
+
+                        (
+                            "reject_leave",
+                            "Reject Leave",
+                            "Help me reject a pending leave request."
+                        )
+
+                    ] %}
+
+
+                    <!-- =========================
+                         HR SUGGESTIONS
+                    ========================== -->
+
+                    {% set hr_prompts = [
+
+                        (
+                            "view_all_employees",
+                            "Employee Records",
+                            "Show all employee records."
+                        ),
+
+                        (
+                            "view_all_hr_requests",
+                            "Manage HR Requests",
+                            "Show all HR requests."
+                        ),
+
+                        (
+                            "allocate_leave",
+                            "Allocate Leave",
+                            "Help me allocate additional leave."
+                        ),
+
+                        (
+                            "resolve_hr_request",
+                            "Resolve HR Request",
+                            "Help me resolve an HR request."
+                        )
+
+                    ] %}
+
+
+                    <!-- =========================
+                         ADMIN SUGGESTIONS
+                    ========================== -->
+
+                    {% set admin_prompts = [
+
+                        (
+                            "view_users",
+                            "User Accounts",
+                            "Show all system user accounts."
+                        ),
+
+                        (
+                            "view_audit_logs",
+                            "Audit Logs",
+                            "Show recent system audit logs."
+                        )
+
+                    ] %}
+
+
+                    <!-- SELECT PROMPTS BY ROLE -->
+
+                    {% if user.role == "manager" %}
+
+                        {% set prompts =
+                            manager_prompts + employee_prompts[:2]
+                        %}
+
+                    {% elif user.role == "hr" %}
+
+                        {% set prompts =
+                            hr_prompts + manager_prompts[1:3]
+                        %}
+
+                    {% elif user.role == "admin" %}
+
+                        {% set prompts =
+                            admin_prompts + employee_prompts[:2]
+                        %}
+
+                    {% else %}
+
+                        {% set prompts = employee_prompts %}
+
+                    {% endif %}
+
+
+                    <!-- RENDER SUGGESTED PROMPTS -->
+
+                    <div class="suggestion-grid">
+
+                        {% for permission, title, prompt in prompts %}
+
+                            {% if permission in user.permissions %}
+
+                                <button
+                                    type="button"
+                                    class="suggestion-card"
+                                    data-prompt="{{ prompt }}">
+
+                                    <strong>
+                                        {{ title }}
+                                    </strong>
+
+                                    <span>
+                                        {{ prompt }}
+                                    </span>
+
+                                </button>
+
+                            {% endif %}
+
+                        {% endfor %}
+
+                    </div>
+
+                </div>
+
+
+                <!-- =========================
+                     DYNAMIC CHAT MESSAGES
+                ========================== -->
+
+                <div
+                    id="chatMessages"
+                    class="chat-messages"
+                    role="log"
+                    aria-live="polite"
+                    aria-label="Conversation">
+
+                </div>
+
+            </div>
+
+        </div>
+
+
+        <!-- =================================
+             CHAT INPUT AREA
+        ================================== -->
+
+        <div class="chat-input-area">
+
+            <form
+                id="chatForm"
+                class="chat-input-box">
+
+                <textarea
+                    id="messageInput"
+                    name="message"
+                    rows="1"
+                    maxlength="4000"
+                    placeholder="Ask your AI Assistant..."
+                    aria-label="Message AI Assistant"
+                    autocomplete="off"
+                    required
+                ></textarea>
+
+                <button
+                    type="submit"
+                    id="sendButton"
+                    class="send-button">
+
+                    Send
+
+                </button>
+
+            </form>
+
+            <p class="chat-footer">
+
+                AI Assistant operates according to
+                your authorized role and permissions.
+
+            </p>
+
+        </div>
+
+    </main>
+
+</div>
+
+
+<!-- CHATBOT JAVASCRIPT -->
+
+<script src="{{ url_for('static', filename='script.js') }}"
+        defer>
+</script>
+
+</body>
+
+</html>

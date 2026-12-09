@@ -1,0 +1,1055 @@
+
+/* ==========================================
+   AI ASSISTANT DASHBOARD
+========================================== */
+
+.assistant-layout {
+    --primary: #2563eb;
+    --primary-hover: #1d4ed8;
+    --sidebar-bg: #0f172a;
+    --background: #f8fafc;
+    --border: #e2e8f0;
+    --text-primary: #1e293b;
+    --text-secondary: #64748b;
+
+    display: flex;
+    width: 100%;
+    height: 100vh;
+    height: 100dvh;
+    overflow: hidden;
+    background: var(--background);
+    font-family: "Inter", "Segoe UI", sans-serif;
+    color: var(--text-primary);
+}
+
+.assistant-layout * {
+    box-sizing: border-box;
+}
+
+body:has(.assistant-layout) {
+    margin: 0;
+    overflow: hidden;
+}
+
+
+/* ==========================================
+   SIDEBAR
+========================================== */
+
+.assistant-layout .sidebar {
+    width: 260px;
+    min-width: 260px;
+    height: 100%;
+    background: var(--sidebar-bg);
+    color: #ffffff;
+    padding: 24px 18px;
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+    overflow-y: auto;
+    position: relative;
+}
+
+.sidebar-brand h2 {
+    font-size: 23px;
+    font-weight: 700;
+    margin: 0 0 8px;
+    color: #ffffff;
+    letter-spacing: -0.5px;
+}
+
+.assistant-layout .sidebar-role {
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 1.5px;
+    color: #94a3b8;
+    margin: 0;
+}
+
+
+/* ==========================================
+   NEW CONVERSATION BUTTON
+========================================== */
+
+.new-chat-button {
+    width: 100%;
+    padding: 13px 12px;
+    border: 1px solid #3b82f6;
+    border-radius: 9px;
+    background: #2563eb;
+    color: #ffffff;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.2s ease;
+}
+
+.new-chat-button:hover {
+    background: #1d4ed8;
+}
+
+.new-chat-button:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+
+/* ==========================================
+   SIDEBAR NAVIGATION
+========================================== */
+
+.sidebar-navigation {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.sidebar-navigation a {
+    display: block;
+    padding: 13px 15px;
+    border-radius: 8px;
+    color: #cbd5e1;
+    text-decoration: none;
+    font-size: 14px;
+    transition: background 0.2s ease;
+}
+
+.sidebar-navigation a:hover {
+    background: #1e293b;
+}
+
+.sidebar-navigation .active-nav {
+    background: #1e293b;
+    color: #ffffff;
+    border-left: 3px solid #3b82f6;
+}
+
+
+/* ==========================================
+   SIDEBAR USER PROFILE
+========================================== */
+
+.sidebar-profile {
+    margin-top: auto;
+    padding: 20px 4px 5px;
+    border-top: 1px solid #334155;
+}
+
+.user-avatar {
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    background: #334155;
+    color: #ffffff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 19px;
+    font-weight: 600;
+    margin-bottom: 14px;
+}
+
+.sidebar-profile h3 {
+    font-size: 16px;
+    color: #ffffff;
+    margin: 0 0 8px;
+}
+
+.sidebar-profile p {
+    font-size: 12px;
+    color: #94a3b8;
+    margin: 6px 0;
+    line-height: 1.5;
+}
+
+.sidebar-profile .profile-email {
+    overflow-wrap: anywhere;
+}
+
+.sidebar-profile .sidebar-role {
+    display: inline-block;
+    margin-top: 10px;
+    padding: 5px 9px;
+    border-radius: 5px;
+    background: #1e293b;
+    color: #93c5fd;
+    font-size: 10px;
+}
+
+
+/* ==========================================
+   LOGOUT BUTTON
+========================================== */
+
+.assistant-layout .logout-button {
+    width: 100%;
+    padding: 11px;
+    background: transparent;
+    border: 1px solid #475569;
+    color: #cbd5e1;
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 14px;
+    transition: all 0.2s ease;
+}
+
+.assistant-layout .logout-button:hover {
+    background: #7f1d1d;
+    border-color: #ef4444;
+    color: #ffffff;
+}
+
+
+/* ==========================================
+   MAIN ASSISTANT AREA
+========================================== */
+
+.assistant-main {
+    flex: 1;
+    min-width: 0;
+    min-height: 0;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    background: #ffffff;
+    overflow: hidden;
+}
+
+
+/* ==========================================
+   ASSISTANT HEADER
+========================================== */
+
+.assistant-header {
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 18px 28px;
+    border-bottom: 1px solid var(--border);
+    background: #ffffff;
+}
+
+.assistant-header-info {
+    display: flex;
+    align-items: center;
+    gap: 13px;
+}
+
+.assistant-header-icon {
+    width: 43px;
+    height: 43px;
+    border-radius: 12px;
+    background: #eff6ff;
+    color: #2563eb;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 16px;
+    font-weight: 700;
+    flex-shrink: 0;
+}
+
+.assistant-header h2 {
+    margin: 0;
+    font-size: 20px;
+    font-weight: 650;
+    color: #1e293b;
+}
+
+.assistant-header p {
+    margin: 5px 0 0;
+    color: #64748b;
+    font-size: 12px;
+}
+
+.assistant-layout .role-badge {
+    padding: 7px 13px;
+    background: #eff6ff;
+    color: #2563eb;
+    border: 1px solid #dbeafe;
+    border-radius: 20px;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.5px;
+    white-space: nowrap;
+}
+
+
+/* ==========================================
+   SCROLLABLE CHAT CONTAINER
+========================================== */
+
+.chat-container {
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+    overflow-x: hidden;
+    padding: 30px 24px;
+    scroll-behavior: smooth;
+    background: #ffffff;
+}
+
+.chat-content {
+    width: 100%;
+    max-width: 900px;
+    margin: 0 auto;
+}
+
+.chat-container::-webkit-scrollbar {
+    width: 6px;
+}
+
+.chat-container::-webkit-scrollbar-thumb {
+    background: #cbd5e1;
+    border-radius: 10px;
+}
+
+.chat-container::-webkit-scrollbar-track {
+    background: transparent;
+}
+
+
+/* ==========================================
+   WELCOME SCREEN
+========================================== */
+
+#welcomeSection {
+    max-width: 780px;
+    margin: 45px auto 20px;
+}
+
+.assistant-welcome {
+    text-align: center;
+    margin-bottom: 35px;
+}
+
+.assistant-icon {
+    width: 72px;
+    height: 72px;
+    border-radius: 20px;
+    background: #eff6ff;
+    color: #2563eb;
+    font-size: 25px;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 0 auto 24px;
+}
+
+.assistant-welcome h1 {
+    font-size: 34px;
+    font-weight: 650;
+    letter-spacing: -1px;
+    margin: 0 0 12px;
+    color: #0f172a;
+}
+
+.assistant-welcome p {
+    font-size: 18px;
+    color: #475569;
+    margin: 0;
+}
+
+.assistant-welcome .welcome-description {
+    max-width: 540px;
+    margin: 14px auto 0;
+    color: #94a3b8;
+    font-size: 14px;
+    line-height: 1.7;
+}
+
+
+/* ==========================================
+   ROLE-BASED SUGGESTION CARDS
+========================================== */
+
+.suggestion-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 14px;
+    max-width: 680px;
+    margin: 0 auto;
+}
+
+.suggestion-card {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 8px;
+    min-height: 90px;
+    padding: 18px;
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-radius: 12px;
+    text-align: left;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    font-family: inherit;
+}
+
+.suggestion-card strong {
+    font-size: 14px;
+    font-weight: 600;
+    color: #1e293b;
+}
+
+.suggestion-card span {
+    font-size: 12px;
+    line-height: 1.5;
+    color: #64748b;
+}
+
+.suggestion-card:hover {
+    background: #f8faff;
+    border-color: #93c5fd;
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(37, 99, 235, 0.06);
+}
+
+.suggestion-card:active {
+    transform: translateY(0);
+}
+
+
+/* ==========================================
+   CHAT MESSAGES
+========================================== */
+
+.chat-messages {
+    display: flex;
+    flex-direction: column;
+    gap: 26px;
+    padding-bottom: 15px;
+}
+
+.chat-message {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    width: 100%;
+    animation: messageAppear 0.2s ease-out;
+}
+
+@keyframes messageAppear {
+    from {
+        opacity: 0;
+        transform: translateY(5px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+
+/* ==========================================
+   MESSAGE AVATARS
+========================================== */
+
+.message-avatar {
+    width: 34px;
+    height: 34px;
+    min-width: 34px;
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 12px;
+    font-weight: 700;
+}
+
+.chat-message.assistant .message-avatar {
+    background: #eff6ff;
+    color: #2563eb;
+}
+
+.chat-message.user .message-avatar {
+    background: #2563eb;
+    color: #ffffff;
+}
+
+
+/* ==========================================
+   MESSAGE CONTENT
+========================================== */
+
+.message-body {
+    min-width: 0;
+    max-width: 85%;
+}
+
+.message-name {
+    font-size: 12px;
+    font-weight: 600;
+    color: #64748b;
+    margin-bottom: 7px;
+}
+
+.message-content {
+    font-size: 14px;
+    line-height: 1.8;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}
+
+
+/* ==========================================
+   ASSISTANT MESSAGE
+========================================== */
+
+.chat-message.assistant {
+    justify-content: flex-start;
+}
+
+.chat-message.assistant .message-body {
+    flex: 1;
+    max-width: calc(100% - 46px);
+}
+
+.chat-message.assistant .message-content {
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 3px 14px 14px 14px;
+    padding: 16px 20px;
+    color: #334155;
+}
+
+
+/* ==========================================
+   USER MESSAGE
+========================================== */
+
+.chat-message.user {
+    flex-direction: row-reverse;
+    justify-content: flex-start;
+}
+
+.chat-message.user .message-name {
+    text-align: right;
+}
+
+.chat-message.user .message-content {
+    background: #2563eb;
+    color: #ffffff;
+    padding: 13px 18px;
+    border-radius: 14px 3px 14px 14px;
+}
+
+
+/* ==========================================
+   MARKDOWN CONTENT STYLING
+   For future safe Markdown rendering
+========================================== */
+
+.message-content h1,
+.message-content h2,
+.message-content h3 {
+    margin: 16px 0 10px;
+    line-height: 1.4;
+}
+
+.message-content h1 {
+    font-size: 21px;
+}
+
+.message-content h2 {
+    font-size: 18px;
+}
+
+.message-content h3 {
+    font-size: 16px;
+}
+
+.message-content ul,
+.message-content ol {
+    padding-left: 22px;
+    margin: 10px 0;
+}
+
+.message-content li {
+    margin-bottom: 5px;
+}
+
+.message-content table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 14px 0;
+    font-size: 13px;
+}
+
+.message-content th,
+.message-content td {
+    border: 1px solid #e2e8f0;
+    padding: 10px;
+    text-align: left;
+}
+
+.message-content th {
+    background: #f1f5f9;
+    font-weight: 600;
+}
+
+.message-content code {
+    background: #e2e8f0;
+    padding: 2px 5px;
+    border-radius: 4px;
+    font-size: 12px;
+}
+
+.message-content pre {
+    background: #0f172a;
+    color: #e2e8f0;
+    padding: 16px;
+    border-radius: 8px;
+    overflow-x: auto;
+}
+
+.message-content pre code {
+    background: transparent;
+    color: inherit;
+    padding: 0;
+}
+
+
+/* ==========================================
+   ACTION CONFIRMATION BUTTONS
+========================================== */
+
+.confirmation-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 14px;
+}
+
+.confirm-button,
+.cancel-button {
+    padding: 10px 22px;
+    border-radius: 8px;
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.confirm-button {
+    background: #16a34a;
+    color: #ffffff;
+    border: 1px solid #16a34a;
+}
+
+.confirm-button:hover {
+    background: #15803d;
+}
+
+.cancel-button {
+    background: #ffffff;
+    color: #dc2626;
+    border: 1px solid #fecaca;
+}
+
+.cancel-button:hover {
+    background: #fef2f2;
+}
+
+.confirm-button:disabled,
+.cancel-button:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+
+/* ==========================================
+   LOADING INDICATOR
+========================================== */
+
+#loadingMessage .message-content {
+    color: #64748b;
+    font-style: italic;
+    animation: thinkingPulse 1.5s infinite;
+}
+
+@keyframes thinkingPulse {
+    0%, 100% {
+        opacity: 1;
+    }
+
+    50% {
+        opacity: 0.45;
+    }
+}
+
+
+/* ==========================================
+   CHAT INPUT AREA
+========================================== */
+
+.chat-input-area {
+    flex-shrink: 0;
+    width: 100%;
+    background: #ffffff;
+    padding: 16px 24px 12px;
+    border-top: 1px solid #f1f5f9;
+}
+
+.chat-input-box {
+    max-width: 900px;
+    margin: 0 auto;
+    display: flex;
+    align-items: flex-end;
+    gap: 12px;
+    padding: 10px;
+    border: 1px solid #cbd5e1;
+    border-radius: 16px;
+    background: #ffffff;
+    box-shadow: 0 3px 15px rgba(15, 23, 42, 0.04);
+    transition: border-color 0.2s ease;
+}
+
+.chat-input-box:focus-within {
+    border-color: #60a5fa;
+    box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.06);
+}
+
+
+/* ==========================================
+   MESSAGE TEXTAREA
+========================================== */
+
+#messageInput {
+    flex: 1;
+    min-width: 0;
+    min-height: 42px;
+    max-height: 160px;
+    padding: 11px 10px;
+    border: none;
+    outline: none;
+    resize: none;
+    background: transparent;
+    color: #1e293b;
+    font-family: inherit;
+    font-size: 14px;
+    line-height: 1.5;
+    overflow-y: auto;
+}
+
+#messageInput::placeholder {
+    color: #94a3b8;
+}
+
+#messageInput:disabled {
+    opacity: 0.6;
+}
+
+
+/* ==========================================
+   SEND BUTTON
+========================================== */
+
+.send-button {
+    min-width: 78px;
+    height: 42px;
+    padding: 0 18px;
+    border: none;
+    border-radius: 10px;
+    background: #2563eb;
+    color: #ffffff;
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.2s ease;
+}
+
+.send-button:hover {
+    background: #1d4ed8;
+}
+
+.send-button:disabled {
+    background: #94a3b8;
+    cursor: not-allowed;
+}
+
+
+/* ==========================================
+   CHAT FOOTER
+========================================== */
+
+.chat-footer {
+    margin: 12px auto 0;
+    text-align: center;
+    font-size: 11px;
+    color: #94a3b8;
+    line-height: 1.5;
+}
+
+
+/* ==========================================
+   KEYBOARD ACCESSIBILITY
+========================================== */
+
+.assistant-layout button:focus-visible,
+.assistant-layout a:focus-visible {
+    outline: 3px solid #60a5fa;
+    outline-offset: 3px;
+}
+
+
+/* ==========================================
+   TABLET RESPONSIVENESS
+========================================== */
+
+@media (max-width: 1024px) {
+
+    .assistant-layout .sidebar {
+        width: 220px;
+        min-width: 220px;
+        padding: 20px 14px;
+    }
+
+    .assistant-header {
+        padding: 16px 20px;
+    }
+
+    .chat-container {
+        padding: 24px 18px;
+    }
+
+    #welcomeSection {
+        margin-top: 25px;
+    }
+
+    .assistant-welcome h1 {
+        font-size: 29px;
+    }
+}
+
+
+/* ==========================================
+   MOBILE RESPONSIVENESS
+========================================== */
+
+@media (max-width: 768px) {
+
+    .assistant-layout {
+        flex-direction: column;
+    }
+
+    .assistant-layout .sidebar {
+        width: 100%;
+        min-width: 0;
+        height: auto;
+        flex-shrink: 0;
+        flex-direction: row;
+        align-items: center;
+        justify-content: space-between;
+        padding: 12px 14px;
+        gap: 10px;
+    }
+
+    .sidebar-brand h2 {
+        font-size: 16px;
+        margin: 0;
+    }
+
+    .sidebar-brand .sidebar-role {
+        font-size: 9px;
+        letter-spacing: 0.5px;
+    }
+
+    .sidebar-navigation,
+    .sidebar-profile {
+        display: none;
+    }
+
+    .new-chat-button {
+        width: auto;
+        padding: 9px 12px;
+        font-size: 11px;
+    }
+
+    .assistant-layout .sidebar form {
+        margin: 0;
+    }
+
+    .assistant-layout .logout-button {
+        width: auto;
+        padding: 9px 12px;
+        font-size: 11px;
+    }
+
+    .assistant-main {
+        width: 100%;
+        height: auto;
+        flex: 1;
+        min-height: 0;
+    }
+
+    .assistant-header {
+        padding: 12px 15px;
+    }
+
+    .assistant-header h2 {
+        font-size: 17px;
+    }
+
+    .assistant-header p {
+        font-size: 11px;
+    }
+
+    .assistant-header-icon {
+        width: 35px;
+        height: 35px;
+        font-size: 13px;
+    }
+
+    .assistant-layout .role-badge {
+        font-size: 9px;
+        padding: 6px 9px;
+    }
+
+    .chat-container {
+        padding: 20px 14px;
+    }
+
+    #welcomeSection {
+        margin: 15px auto;
+    }
+
+    .assistant-welcome {
+        margin-bottom: 24px;
+    }
+
+    .assistant-icon {
+        width: 55px;
+        height: 55px;
+        font-size: 20px;
+        margin-bottom: 18px;
+    }
+
+    .assistant-welcome h1 {
+        font-size: 25px;
+    }
+
+    .assistant-welcome p {
+        font-size: 15px;
+    }
+
+    .assistant-welcome .welcome-description {
+        font-size: 12px;
+    }
+
+    .suggestion-grid {
+        gap: 10px;
+    }
+
+    .suggestion-card {
+        min-height: 85px;
+        padding: 12px;
+    }
+
+    .suggestion-card strong {
+        font-size: 12px;
+    }
+
+    .suggestion-card span {
+        font-size: 11px;
+    }
+
+    .chat-input-area {
+        padding: 10px 12px;
+    }
+
+    .chat-input-box {
+        gap: 6px;
+        padding: 7px;
+        border-radius: 12px;
+    }
+
+    #messageInput {
+        font-size: 16px;
+        padding: 10px 6px;
+    }
+
+    .send-button {
+        min-width: 60px;
+        padding: 0 12px;
+    }
+
+    .message-avatar {
+        width: 28px;
+        height: 28px;
+        min-width: 28px;
+        font-size: 10px;
+    }
+
+    .chat-message {
+        gap: 8px;
+    }
+
+    .message-content {
+        font-size: 13px;
+    }
+
+    .chat-message.assistant .message-body {
+        max-width: calc(100% - 36px);
+    }
+
+    .chat-message.assistant .message-content {
+        padding: 12px 14px;
+    }
+
+    .chat-message.user .message-content {
+        padding: 10px 14px;
+    }
+
+    .chat-footer {
+        font-size: 10px;
+    }
+}
+
+
+/* ==========================================
+   SMALL MOBILE DEVICES
+========================================== */
+
+@media (max-width: 400px) {
+
+    .suggestion-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .suggestion-card {
+        min-height: 65px;
+    }
+
+    .sidebar-brand h2 {
+        font-size: 13px;
+    }
+
+    .new-chat-button {
+        font-size: 10px;
+        padding: 8px;
+    }
+}
+
+
+/* ==========================================
+   REDUCED MOTION ACCESSIBILITY
+========================================== */
+
+@media (prefers-reduced-motion: reduce) {
+
+    .assistant-layout *,
+    .assistant-layout *::before,
+    .assistant-layout *::after {
+        animation: none !important;
+        transition: none !important;
+        scroll-behavior: auto !important;
+    }
+}
