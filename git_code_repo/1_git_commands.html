@@ -1,0 +1,855 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Git, Command by Command | Outskill AI Fellowship</title>
+<style>
+:root{--bg:#f4f8f6;--card:#fff;--text:#0e1f1c;--dim:#536b64;--border:#d9ece3;--accent:#1f8756;--accent2:#33c375;--dark:#002726;
+--code:#002726;--code-fg:#e6f5ee;--out:#0b1513;--out-fg:#cfe3da;--note:#eaf7f0;--warn:#fff8e6;--warn-b:#e0a800;}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:15.5px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+code{font-family:Menlo,Consolas,monospace;font-size:.92em}
+p code,li code,td code,.note code,.warn code{background:#e2f5ea;border-radius:4px;padding:1px 5px}
+.layout{display:grid;grid-template-columns:290px minmax(0,1fr);min-height:100vh}
+nav{position:sticky;top:0;height:100vh;overflow-y:auto;background:var(--dark);color:#bfe0d3;padding:20px 14px}
+nav .brand{font-weight:800;color:#fff;font-size:17px;margin:0 6px 2px}
+nav .sub{font-size:12px;color:#5f8a7d;margin:0 6px 14px}
+nav ol{list-style:none;margin:0;padding:0}
+nav li.phase{font-size:11.5px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--accent2);margin:14px 6px 4px}
+nav a{display:flex;gap:8px;color:#bfe0d3;text-decoration:none;font-size:13px;padding:3px 6px;border-radius:6px}
+nav a:hover,nav a.active{background:#0c3b35;color:#fff}
+nav .num{min-width:22px;color:#5f8a7d;font-variant-numeric:tabular-nums}
+main{padding:34px 40px 80px;max-width:1000px}
+h1{margin:0 0 6px;font-size:32px;color:var(--dark)}
+.lede{color:var(--dim);margin:0 0 18px;font-size:16.5px}
+.intro{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:18px 22px;margin-bottom:22px}
+.intro h4{margin:0 0 6px;color:var(--dark)}
+.intro ul{margin:6px 0;padding-left:20px}
+.phase-title{margin:38px 0 12px;font-size:21px;color:var(--accent);border-bottom:2px solid var(--border);padding-bottom:6px}
+.card{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:18px 22px;margin:14px 0;scroll-margin-top:16px}
+.card-head{display:flex;align-items:center;gap:12px}
+.card h3{margin:0;font-size:18px;color:var(--dark)}
+.badge{flex:none;width:30px;height:30px;border-radius:50%;background:var(--dark);color:#fff;font-weight:800;font-size:13px;display:flex;align-items:center;justify-content:center}
+.say p{margin:8px 0}
+.code{border-radius:10px;overflow:hidden;margin:12px 0;border:1px solid #114741}
+.code-head{display:flex;justify-content:space-between;align-items:center;background:#001918;color:#8fb5a8;font:12px Menlo,Consolas,monospace;padding:6px 12px}
+.code pre{margin:0;padding:12px 14px;background:var(--code);color:var(--code-fg);overflow-x:auto;font:13px/1.55 Menlo,Consolas,monospace;white-space:pre}
+.code.python pre{color:#f3f0c8}
+.code.out{border-color:#24332f}
+.code.out .code-head{background:#08100e}
+.code.out pre{background:var(--out);color:var(--out-fg)}
+.copy{background:#0c3b35;color:#cfe3da;border:1px solid #1d5c52;border-radius:6px;font:600 12px system-ui;padding:3px 10px;cursor:pointer}
+.copy.done{background:var(--accent2);color:#002726}
+.silent{font-size:13.5px;color:var(--dim);font-style:italic;margin:6px 0}
+.note{background:var(--note);border-left:3px solid var(--accent2);border-radius:0 8px 8px 0;padding:10px 14px;margin:10px 0;font-size:14.5px}
+.warn{background:var(--warn);border-left:3px solid var(--warn-b);border-radius:0 8px 8px 0;padding:10px 14px;margin:10px 0;font-size:14.5px}
+details.vars{margin-top:10px}
+details.vars summary{cursor:pointer;font-weight:700;color:var(--accent);font-size:14px}
+details.vars table{width:100%;border-collapse:collapse;margin-top:6px;font-size:14px}
+details.vars td{padding:6px 8px;border-top:1px solid var(--border);vertical-align:top}
+details.vars td:first-child{width:46%}
+.chip{font:12.5px Menlo,Consolas,monospace;background:#f2f9f6;border:1px solid var(--border);border-radius:6px;padding:3px 8px;cursor:pointer;color:var(--dark);text-align:left;word-break:break-all}
+.chip:hover{border-color:var(--accent2)}
+.chip.done{background:var(--accent2)}
+footer{color:var(--dim);font-size:13px;margin-top:40px}
+.ide{background:#eef4ff;border:1px solid #c9d8f5;border-radius:10px;padding:10px 16px;margin:12px 0}
+.ide-title,.extra-title{font-weight:800;font-size:12.5px;letter-spacing:.05em;text-transform:uppercase}
+.ide-title{color:#2f4f9a}.ide ol,.extra ol{margin:6px 0 2px;padding-left:22px}.ide li{margin:4px 0}
+.extra{border-radius:10px;padding:10px 16px;margin:12px 0}.extra p{margin:6px 0}
+.extra.check{background:#f6f8fa;border:1px dashed #b9c4cc}.extra.check .extra-title{color:#57606a}
+.extra.tidy{background:#fff8e6;border:1px solid #e0a800}.extra.tidy .extra-title{color:#8a6100}
+.os-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}.os-grid .code{margin:12px 0}
+.checkpoint{background:#eaf7f0;border:2px solid #33c375;border-radius:10px;padding:10px 14px;margin:12px 0;font-size:14.5px}
+.cp-title{font-weight:800;color:#1f8756;font-size:12px;letter-spacing:.06em;margin-bottom:2px}
+kbd{font:12px Menlo,Consolas,monospace;background:#fff;border:1px solid #c9d6d1;border-bottom-width:2px;border-radius:5px;padding:0 5px}
+@media (max-width:860px){.os-grid{grid-template-columns:1fr}}
+@media (max-width:860px){.layout{grid-template-columns:1fr}nav{position:static;height:auto;max-height:50vh}main{padding:20px 16px 60px}}
+</style>
+</head>
+<body>
+<div class="layout">
+<nav>
+  <div class="brand">Outskill</div>
+  <div class="sub">Week 2 · Git, command by command</div>
+  <ol>
+<li class="phase">Part 1 · A folder and a Python file</li>
+<li><a href="#s1"><span class="num">1</span>Create a directory (and open it in VS Code)</a></li>
+<li><a href="#s2"><span class="num">2</span>Check the contents, including hidden files and folders</a></li>
+<li><a href="#s3"><span class="num">3</span>Create a .py file: calc.py</a></li>
+<li><a href="#s4"><span class="num">4</span>Check the contents of the folder</a></li>
+<li class="phase">Part 2 · Start tracking with Git</li>
+<li><a href="#s5"><span class="num">5</span>git --version</a></li>
+<li><a href="#s6"><span class="num">6</span>git init (note the .git folder created)</a></li>
+<li><a href="#s7"><span class="num">7</span>git status</a></li>
+<li><a href="#s8"><span class="num">8</span>git add calc.py</a></li>
+<li><a href="#s9"><span class="num">9</span>git status</a></li>
+<li><a href="#s10"><span class="num">10</span>git branch</a></li>
+<li class="phase">Part 3 · The first commit</li>
+<li><a href="#s11"><span class="num">11</span>git commit -m</a></li>
+<li><a href="#s12"><span class="num">12</span>git status</a></li>
+<li><a href="#s13"><span class="num">13</span>git branch</a></li>
+<li class="phase">Part 4 · Changing a tracked file</li>
+<li><a href="#s14"><span class="num">14</span>Make a change to the same file</a></li>
+<li><a href="#s15"><span class="num">15</span>git status</a></li>
+<li><a href="#s16"><span class="num">16</span>git diff</a></li>
+<li><a href="#s17"><span class="num">17</span>git add calc.py</a></li>
+<li><a href="#s18"><span class="num">18</span>git status</a></li>
+<li><a href="#s19"><span class="num">19</span>git commit -m</a></li>
+<li class="phase">Part 5 · Reading history</li>
+<li><a href="#s20"><span class="num">20</span>git log</a></li>
+<li><a href="#s21"><span class="num">21</span>git log --oneline</a></li>
+<li class="phase">Part 6 · Undoing changes</li>
+<li><a href="#s22"><span class="num">22</span>Make a change to the same file (a mistake)</a></li>
+<li><a href="#s23"><span class="num">23</span>git restore calc.py</a></li>
+<li><a href="#s24"><span class="num">24</span>Make a change to the same file</a></li>
+<li><a href="#s25"><span class="num">25</span>git status</a></li>
+<li><a href="#s26"><span class="num">26</span>git add calc.py</a></li>
+<li><a href="#s27"><span class="num">27</span>git restore --staged calc.py</a></li>
+<li><a href="#s28"><span class="num">28</span>git log</a></li>
+<li class="phase">Part 7 · More files, and undoing commits</li>
+<li><a href="#s29"><span class="num">29</span>Add a file in VS Code: utils.py</a></li>
+<li><a href="#s30"><span class="num">30</span>git status</a></li>
+<li><a href="#s31"><span class="num">31</span>git add utils.py</a></li>
+<li><a href="#s32"><span class="num">32</span>git commit -m</a></li>
+<li><a href="#s33"><span class="num">33</span>Add a file in VS Code: test_calc.py</a></li>
+<li><a href="#s34"><span class="num">34</span>git status</a></li>
+<li><a href="#s35"><span class="num">35</span>git add test_calc.py</a></li>
+<li><a href="#s36"><span class="num">36</span>git commit -m</a></li>
+<li><a href="#s37"><span class="num">37</span>Add a file in VS Code: main.py</a></li>
+<li><a href="#s38"><span class="num">38</span>git status</a></li>
+<li><a href="#s39"><span class="num">39</span>git commit -m (without git add)</a></li>
+<li><a href="#s40"><span class="num">40</span>git reset --soft HEAD~1</a></li>
+<li><a href="#s41"><span class="num">41</span>git status</a></li>
+<li><a href="#s42"><span class="num">42</span>git add .</a></li>
+<li><a href="#s43"><span class="num">43</span>git commit -m</a></li>
+<li><a href="#s44"><span class="num">44</span>git reset HEAD~1</a></li>
+<li><a href="#s45"><span class="num">45</span>Check the files in the directory</a></li>
+<li class="phase">Part 8 · git revert</li>
+<li><a href="#s46"><span class="num">46</span>git revert </a></li>
+<li><a href="#s47"><span class="num">47</span>git revert --no-commit</a></li>
+<li class="phase">Part 9 · Branches</li>
+<li><a href="#s48"><span class="num">48</span>git branch feature-power</a></li>
+<li><a href="#s49"><span class="num">49</span>git branch</a></li>
+<li><a href="#s50"><span class="num">50</span>git switch main</a></li>
+<li><a href="#s51"><span class="num">51</span>git checkout feature-power</a></li>
+<li><a href="#s52"><span class="num">52</span>Add a file in VS Code: power.py</a></li>
+<li><a href="#s53"><span class="num">53</span>List the files in the directory</a></li>
+<li><a href="#s54"><span class="num">54</span>git status</a></li>
+<li><a href="#s55"><span class="num">55</span>git add power.py</a></li>
+<li><a href="#s56"><span class="num">56</span>git commit -m</a></li>
+<li class="phase">Part 10 · git merge</li>
+<li><a href="#s57"><span class="num">57</span>git switch main</a></li>
+<li><a href="#s58"><span class="num">58</span>Add a file in VS Code: stats.py</a></li>
+<li><a href="#s59"><span class="num">59</span>List the files in the directory</a></li>
+<li><a href="#s60"><span class="num">60</span>git status</a></li>
+<li><a href="#s61"><span class="num">61</span>git add stats.py</a></li>
+<li><a href="#s62"><span class="num">62</span>git commit -m</a></li>
+<li><a href="#s63"><span class="num">63</span>git merge feature-power</a></li>
+<li><a href="#s64"><span class="num">64</span>Add a file in VS Code: convert.py</a></li>
+<li><a href="#s65"><span class="num">65</span>List the files in the directory</a></li>
+<li><a href="#s66"><span class="num">66</span>git status</a></li>
+<li><a href="#s67"><span class="num">67</span>git add convert.py</a></li>
+<li><a href="#s68"><span class="num">68</span>git merge feature-power</a></li>
+<li class="phase">Part 11 · git rebase</li>
+<li><a href="#s69"><span class="num">69</span>Add a file in VS Code: geometry.py</a></li>
+<li><a href="#s70"><span class="num">70</span>List the files in the directory</a></li>
+<li><a href="#s71"><span class="num">71</span>git switch feature-power</a></li>
+<li><a href="#s72"><span class="num">72</span>git rebase main</a></li>
+<li class="phase">Bonus (optional)</li>
+<li><a href="#s73"><span class="num">★</span>Bonus: a rebase that replays a commit</a></li>
+  </ol>
+</nav>
+<main>
+  <h1>Git, Command by Command</h1>
+  <p class="lede">72 small steps, in order: one folder, a few Python files, and every everyday Git command from <code>git init</code> to <code>git rebase</code>.
+  Each step has a plain-English explanation, VS Code instructions where a file is created or changed, copyable commands for Mac and Windows, the real output, and variations.</p>
+  <div class="intro">
+    <h4>Before you start</h4>
+    <ul>
+      <li>You'll use <strong>VS Code</strong>: create and edit files in its editor, and type commands in its built-in terminal (<strong>Terminal → New Terminal</strong>). Windows: <strong>PowerShell</strong> · Mac: <strong>zsh</strong>.</li>
+      <li>Where Mac and Windows commands differ (listing files, running Python), both are shown side by side: 🍎 Mac and 🪟 Windows. <strong>Every <code>git</code> command is the same on both.</strong></li>
+      <li>Each numbered card is <strong>one step</strong>, in order. The main block is that step's command. <strong>🔎 Optional check</strong> boxes are extra looks you can skip; <strong>🧹 Tidy-up</strong> boxes are needed so the next steps work.</li>
+      <li>Click <strong>Copy</strong>, paste into VS Code's terminal, and press Enter. Click any command under <em>Variations</em> to copy it too.</li>
+      <li>Your commit IDs (like <code>a1b2c3d</code>), dates and folder paths will be different from the examples. That's normal.</li>
+      <li>If Git ever shows a long list and seems stuck, press <strong>q</strong>. If it opens a text editor (Vim), type <code>Esc</code> then <code>:wq</code> and press Enter.</li>
+      <li>First time using Git on this computer? Run the three <code>git config</code> lines in step 5's tip first.</li>
+    </ul>
+  </div>
+<h2 class="phase-title">Part 1 · A folder and a Python file</h2>
+<section class="card" id="s1"><div class="card-head"><span class="badge">1</span><h3>Create a directory (and open it in VS Code)</h3></div><div class="say"><p>Make a new, empty folder called <code>my-calc</code> and move into it. <code>mkdir</code> = <em>make directory</em>, <code>cd</code> = <em>change directory</em>.</p><p>Then open the folder in VS Code with <code>code .</code> (the dot means <em>this folder</em>).</p></div><div class="ide"><div class="ide-title">🧑‍💻 In VS Code</div><ol><li>VS Code opens with <strong>MY-CALC</strong> at the top of the Explorer (empty for now).</li><li>Open VS Code's terminal: <strong>Terminal → New Terminal</strong> (<kbd>Ctrl</kbd>+<kbd>`</kbd>). It starts inside <code>my-calc</code>. <strong>Type every command from now on there.</strong> Windows: PowerShell · Mac: zsh.</li></ol></div><div class="code bash"><div class="code-head"><span>🍎 Mac · 🪟 Windows · same on both · type in VS Code&#x27;s terminal</span><button class="copy" type="button">Copy</button></div><pre><code>mkdir my-calc
+cd my-calc
+code .</code></pre></div><div class="code out"><div class="code-head"><span>What you&#x27;ll see (your IDs, dates and paths will differ)</span></div><pre><code>$ mkdir my-calc
+
+
+$ cd my-calc
+</code></pre></div><div class="note">💡 <strong><code>code</code> not found?</strong> 🍎 Mac: in VS Code press <kbd>Cmd</kbd>+<kbd>Shift</kbd>+<kbd>P</kbd> → <em>Shell Command: Install 'code' command in PATH</em>. 🪟 Windows: reinstall VS Code with <em>Add to PATH</em> ticked. Or use <strong>File → Open Folder…</strong> → <code>my-calc</code>.</div><details class="vars" open><summary>Variations</summary><table><tr><td><button class="chip" type="button" title="Click to copy">pwd</button></td><td>🍎🪟 where am I? (works in both)</td></tr><tr><td><button class="chip" type="button" title="Click to copy">cd ..</button></td><td>🍎🪟 go up one folder</td></tr><tr><td><button class="chip" type="button" title="Click to copy">mkdir -p projects/my-calc</button></td><td>🍎 Mac: nested folders in one go</td></tr><tr><td><button class="chip" type="button" title="Click to copy">mkdir projects\my-calc</button></td><td>🪟 PowerShell: nested folders</td></tr><tr><td><button class="chip" type="button" title="Click to copy">cd ~/Desktop</button></td><td>🍎 Mac: go to the Desktop first</td></tr><tr><td><button class="chip" type="button" title="Click to copy">cd $HOME\Desktop</button></td><td>🪟 PowerShell: go to the Desktop first</td></tr></table></details></section>
+<section class="card" id="s2"><div class="card-head"><span class="badge">2</span><h3>Check the contents, including hidden files and folders</h3></div><div class="say"><p>List everything, <strong>including hidden</strong> files and folders (names starting with a dot). Mac: <code>ls -la</code>. Windows PowerShell: <code>Get-ChildItem -Force</code>.</p><p>The folder is empty: Mac shows only <code>.</code> (this folder) and <code>..</code> (the parent); Windows shows nothing.</p></div><div class="os-grid"><div class="code bash"><div class="code-head"><span>🍎 Mac (Terminal / zsh)</span><button class="copy" type="button">Copy</button></div><pre><code>ls -la</code></pre></div><div class="code bash"><div class="code-head"><span>🪟 Windows (PowerShell)</span><button class="copy" type="button">Copy</button></div><pre><code>Get-ChildItem -Force</code></pre></div></div><div class="os-grid"><div class="code out"><div class="code-head"><span>What you&#x27;ll see on 🍎 Mac</span></div><pre><code>total 0
+drwxr-xr-x@ 2 you  staff   64 Oct 10 10:00 .
+drwxr-xr-x@ 4 you  staff  128 Oct 10 10:00 ..</code></pre></div><div class="code out"><div class="code-head"><span>What you&#x27;ll see on 🪟 Windows</span></div><pre><code>(no output: the folder is empty)</code></pre></div></div><details class="vars" open><summary>Variations</summary><table><tr><td><button class="chip" type="button" title="Click to copy">ls -a</button></td><td>🍎 Mac: names only, including hidden files</td></tr><tr><td><button class="chip" type="button" title="Click to copy">ls -lah</button></td><td>🍎 Mac: details with friendly sizes (K, M)</td></tr><tr><td><button class="chip" type="button" title="Click to copy">dir -Force</button></td><td>🪟 PowerShell: same as Get-ChildItem -Force (short alias)</td></tr><tr><td><button class="chip" type="button" title="Click to copy">dir /a</button></td><td>🪟 Command Prompt (cmd.exe): show all files, including hidden</td></tr><tr><td><button class="chip" type="button" title="Click to copy">ls -la</button></td><td>🪟 Git Bash on Windows: works exactly like on a Mac</td></tr></table></details></section>
+<section class="card" id="s3"><div class="card-head"><span class="badge">3</span><h3>Create a .py file: calc.py</h3></div><div class="say"><p>Create <code>calc.py</code> in VS Code: a tiny calculator with one function.</p></div><div class="ide"><div class="ide-title">🧑‍💻 In VS Code</div><ol><li>In VS Code's <strong>Explorer</strong> (left sidebar), hover over the <strong>MY-CALC</strong> heading and click the <strong>New File</strong> icon (📄+). Type <code>calc.py</code> and press <kbd>Enter</kbd>.</li><li>Paste the code below into the empty editor.</li><li>Save: <kbd>Cmd</kbd>+<kbd>S</kbd> (Mac) or <kbd>Ctrl</kbd>+<kbd>S</kbd> (Windows).</li></ol></div><div class="code python"><div class="code-head"><span>calc.py  ·  paste this into VS Code, then save</span><button class="copy" type="button">Copy</button></div><pre><code># calc.py - a tiny calculator
+
+
+def add(a, b):
+    return a + b
+
+
+print(&quot;2 + 3 =&quot;, add(2, 3))</code></pre></div><div class="extra check"><div class="extra-title">🔎 Optional check</div><div class="os-grid"><div class="code bash"><div class="code-head"><span>🍎 Mac (Terminal / zsh)</span><button class="copy" type="button">Copy</button></div><pre><code>python3 calc.py</code></pre></div><div class="code bash"><div class="code-head"><span>🪟 Windows (PowerShell)</span><button class="copy" type="button">Copy</button></div><pre><code>python calc.py</code></pre></div></div><div class="code out"><div class="code-head"><span>What you&#x27;ll see (your IDs, dates and paths will differ)</span></div><pre><code>2 + 3 = 5</code></pre></div></div><div class="note">💡 Running Python: 🍎 <code>python3</code> · 🪟 <code>python</code> (or <code>py</code>). If Windows opens the Microsoft Store, install Python from python.org and tick <em>Add python.exe to PATH</em>.</div></section>
+<section class="card" id="s4"><div class="card-head"><span class="badge">4</span><h3>Check the contents of the folder</h3></div><div class="say"><p>Now there's one file, <code>calc.py</code>. No hidden <code>.git</code> folder yet: Git isn't watching this folder.</p></div><div class="os-grid"><div class="code bash"><div class="code-head"><span>🍎 Mac (Terminal / zsh)</span><button class="copy" type="button">Copy</button></div><pre><code>ls -la</code></pre></div><div class="code bash"><div class="code-head"><span>🪟 Windows (PowerShell)</span><button class="copy" type="button">Copy</button></div><pre><code>Get-ChildItem -Force</code></pre></div></div><div class="os-grid"><div class="code out"><div class="code-head"><span>What you&#x27;ll see on 🍎 Mac</span></div><pre><code>total 8
+drwxr-xr-x@ 3 you  staff   96 Oct 10 10:00 .
+drwxr-xr-x@ 4 you  staff  128 Oct 10 10:00 ..
+-rw-r--r--@ 1 you  staff   94 Oct 10 10:00 calc.py</code></pre></div><div class="code out"><div class="code-head"><span>What you&#x27;ll see on 🪟 Windows</span></div><pre><code>
+    Directory: C:\Users\you\my-calc
+
+Mode                 LastWriteTime         Length Name
+----                 -------------         ------ ----
+-a----          10/10/2026  10:00 AM             94 calc.py</code></pre></div></div><details class="vars" open><summary>Variations</summary><table><tr><td><button class="chip" type="button" title="Click to copy">ls -a</button></td><td>🍎 Mac: names only, including hidden files</td></tr><tr><td><button class="chip" type="button" title="Click to copy">ls -lah</button></td><td>🍎 Mac: details with friendly sizes (K, M)</td></tr><tr><td><button class="chip" type="button" title="Click to copy">dir -Force</button></td><td>🪟 PowerShell: same as Get-ChildItem -Force (short alias)</td></tr><tr><td><button class="chip" type="button" title="Click to copy">dir /a</button></td><td>🪟 Command Prompt (cmd.exe): show all files, including hidden</td></tr><tr><td><button class="chip" type="button" title="Click to copy">ls -la</button></td><td>🪟 Git Bash on Windows: works exactly like on a Mac</td></tr></table></details></section>
+<h2 class="phase-title">Part 2 · Start tracking with Git</h2>
+<section class="card" id="s5"><div class="card-head"><span class="badge">5</span><h3>git --version</h3></div><div class="say"><p>Check Git is installed. Version 2.23+ is needed for <code>git switch</code> / <code>git restore</code>. <em>Command not found / not recognized</em>? Install Git from git-scm.com and reopen VS Code.</p><p>From here on, <strong>every git command is identical on Mac and Windows</strong>.</p></div><div class="code bash"><div class="code-head"><span>🍎 Mac · 🪟 Windows · same on both · type in VS Code&#x27;s terminal</span><button class="copy" type="button">Copy</button></div><pre><code>git --version</code></pre></div><div class="code out"><div class="code-head"><span>What you&#x27;ll see (your IDs, dates and paths will differ)</span></div><pre><code>git version 2.50.1 (Apple Git-155)</code></pre></div><div class="note">💡 <strong>One-time setup</strong> (once per computer, before your first commit):<br><code>git config --global user.name "Your Name"</code><br><code>git config --global user.email "you@example.com"</code><br><code>git config --global init.defaultBranch main</code><br><code>git config --global core.editor "code --wait"</code> (optional: Git uses VS Code instead of Vim for messages)</div><details class="vars" open><summary>Variations</summary><table><tr><td><button class="chip" type="button" title="Click to copy">git config --list</button></td><td>show all your Git settings</td></tr><tr><td><button class="chip" type="button" title="Click to copy">which git</button></td><td>🍎 where is Git installed?</td></tr><tr><td><button class="chip" type="button" title="Click to copy">where.exe git</button></td><td>🪟 where is Git installed?</td></tr></table></details></section>
+<section class="card" id="s6"><div class="card-head"><span class="badge">6</span><h3>git init (note the .git folder created)</h3></div><div class="say"><p><code>git init</code> tells Git to start watching this folder. It creates a hidden <code>.git</code> folder where Git keeps the whole history. List the folder again to <strong>see the new .git folder</strong>.</p><p>VS Code hides <code>.git</code> in its Explorer on purpose. Never delete or edit it: that would delete your history.</p></div><div class="os-grid"><div class="code bash"><div class="code-head"><span>🍎 Mac (Terminal / zsh)</span><button class="copy" type="button">Copy</button></div><pre><code>git init
+ls -la</code></pre></div><div class="code bash"><div class="code-head"><span>🪟 Windows (PowerShell)</span><button class="copy" type="button">Copy</button></div><pre><code>git init
+Get-ChildItem -Force</code></pre></div></div><div class="os-grid"><div class="code out"><div class="code-head"><span>What you&#x27;ll see on 🍎 Mac</span></div><pre><code>$ git init
+Initialized empty Git repository in /Users/you/my-calc/.git/
+
+$ ls -la
+total 8
+drwxr-xr-x@ 4 you  staff  128 Oct 10 10:00 .
+drwxr-xr-x@ 4 you  staff  128 Oct 10 10:00 ..
+drwxr-xr-x@ 9 you  staff  288 Oct 10 10:00 .git
+-rw-r--r--@ 1 you  staff   94 Oct 10 10:00 calc.py</code></pre></div><div class="code out"><div class="code-head"><span>What you&#x27;ll see on 🪟 Windows</span></div><pre><code>PS&gt; git init
+Initialized empty Git repository in C:/Users/you/my-calc/.git/
+
+PS&gt; Get-ChildItem -Force
+
+    Directory: C:\Users\you\my-calc
+
+Mode                 LastWriteTime         Length Name
+----                 -------------         ------ ----
+d--h--          10/10/2026  10:00 AM                .git
+-a----          10/10/2026  10:00 AM             94 calc.py</code></pre></div></div><details class="vars" open><summary>Variations</summary><table><tr><td><button class="chip" type="button" title="Click to copy">git init -b main</button></td><td>name the first branch main explicitly</td></tr><tr><td><button class="chip" type="button" title="Click to copy">ls .git</button></td><td>🍎🪟 peek inside (look, don't touch)</td></tr></table></details></section>
+<section class="card" id="s7"><div class="card-head"><span class="badge">7</span><h3>git status</h3></div><div class="say"><p><code>git status</code> reports what Git sees. It never changes anything.</p><p><strong>Untracked</strong>: Git can see <code>calc.py</code> but isn't looking after it yet. <em>No commits yet</em>: the history is empty.</p></div><div class="code bash"><div class="code-head"><span>🍎 Mac · 🪟 Windows · same on both · type in VS Code&#x27;s terminal</span><button class="copy" type="button">Copy</button></div><pre><code>git status</code></pre></div><div class="code out"><div class="code-head"><span>What you&#x27;ll see (your IDs, dates and paths will differ)</span></div><pre><code>On branch main
+
+No commits yet
+
+Untracked files:
+  (use &quot;git add &lt;file&gt;...&quot; to include in what will be committed)
+	calc.py
+
+nothing added to commit but untracked files present (use &quot;git add&quot; to track)</code></pre></div><div class="checkpoint"><div class="cp-title">✅ CHECKPOINT</div><code>calc.py</code> is under <strong>Untracked files</strong> (red). VS Code shows a green <strong>U</strong> beside it.</div><details class="vars" open><summary>Variations</summary><table><tr><td><button class="chip" type="button" title="Click to copy">git status -s</button></td><td>short format: ?? = untracked, A = added, M = modified</td></tr><tr><td><button class="chip" type="button" title="Click to copy">git status -sb</button></td><td>short format plus the branch name</td></tr></table></details></section>
+<section class="card" id="s8"><div class="card-head"><span class="badge">8</span><h3>git add calc.py</h3></div><div class="say"><p><code>git add</code> starts <strong>tracking</strong> the file and puts this version on the staging tray, ready for the next commit. Nothing is saved in history yet.</p></div><div class="code bash"><div class="code-head"><span>🍎 Mac · 🪟 Windows · same on both · type in VS Code&#x27;s terminal</span><button class="copy" type="button">Copy</button></div><pre><code>git add calc.py</code></pre></div><div class="silent">No output: in the terminal, silence usually means it worked.</div><details class="vars" open><summary>Variations</summary><table><tr><td><button class="chip" type="button" title="Click to copy">git add .</button></td><td>add every new or changed file</td></tr><tr><td><button class="chip" type="button" title="Click to copy">git add -A</button></td><td>everything, including deletions</td></tr><tr><td><button class="chip" type="button" title="Click to copy">git add *.py</button></td><td>all Python files</td></tr><tr><td><button class="chip" type="button" title="Click to copy">git add -p</button></td><td>choose changes piece by piece</td></tr></table></details></section>
+<section class="card" id="s9"><div class="card-head"><span class="badge">9</span><h3>git status</h3></div><div class="say"><p>The file moved from <em>Untracked</em> to <em>Changes to be committed</em> as a <strong>new file</strong>. Git is now <strong>tracking</strong> <code>calc.py</code>: from now on every change you save will show in <code>git status</code>.</p></div><div class="code bash"><div class="code-head"><span>🍎 Mac · 🪟 Windows · same on both · type in VS Code&#x27;s terminal</span><button class="copy" type="button">Copy</button></div><pre><code>git status</code></pre></div><div class="code out"><div class="code-head"><span>What you&#x27;ll see (your IDs, dates and paths will differ)</span></div><pre><code>On branch main
+
+No commits yet
+
+Changes to be committed:
+  (use &quot;git rm --cached &lt;file&gt;...&quot; to unstage)
+	new file:   calc.py</code></pre></div><div class="checkpoint"><div class="cp-title">✅ CHECKPOINT</div><strong>Changes to be committed: new file: calc.py</strong> (green). VS Code's letter changes from <strong>U</strong> to <strong>A</strong> (added).</div></section>
+<section class="card" id="s10"><div class="card-head"><span class="badge">10</span><h3>git branch</h3></div><div class="say"><p><strong>No output</strong>: a branch is a name pointing at a commit, and there are no commits yet, so <code>main</code> doesn't exist until the first commit.</p></div><div class="code bash"><div class="code-head"><span>🍎 Mac · 🪟 Windows · same on both · type in VS Code&#x27;s terminal</span><button class="copy" type="button">Copy</button></div><pre><code>git branch</code></pre></div><div class="silent">No output: in the terminal, silence usually means it worked.</div></section>
+<h2 class="phase-title">Part 3 · The first commit</h2>
+<section class="card" id="s11"><div class="card-head"><span class="badge">11</span><h3>git commit -m</h3></div><div class="say"><p>Save everything on the staging tray as the first snapshot. <code>-m</code> is the message saying what changed. Git prints the commit's short ID (yours will differ).</p></div><div class="code bash"><div class="code-head"><span>🍎 Mac · 🪟 Windows · same on both · type in VS Code&#x27;s terminal</span><button class="copy" type="button">Copy</button></div><pre><code>git commit -m &quot;Add calculator with add()&quot;</code></pre></div><div class="code out"><div class="code-head"><span>What you&#x27;ll see (your IDs, dates and paths will differ)</span></div><pre><code>[main (root-commit) a015464] Add calculator with add()
+ 1 file changed, 8 insertions(+)
+ create mode 100644 calc.py</code></pre></div><div class="note">💡 Use double quotes "…" around messages: they work on both Mac and Windows.</div><details class="vars" open><summary>Variations</summary><table><tr><td><button class="chip" type="button" title="Click to copy">git commit</button></td><td>no -m: Git opens an editor for the message</td></tr><tr><td><button class="chip" type="button" title="Click to copy">git commit -am &quot;message&quot;</button></td><td>add tracked changed files and commit in one step</td></tr><tr><td><button class="chip" type="button" title="Click to copy">git commit --amend -m &quot;better message&quot;</button></td><td>fix the last commit's message (before sharing)</td></tr></table></details></section>
+<section class="card" id="s12"><div class="card-head"><span class="badge">12</span><h3>git status</h3></div><div class="say"><p>Everything matches the last snapshot.</p></div><div class="code bash"><div class="code-head"><span>🍎 Mac · 🪟 Windows · same on both · type in VS Code&#x27;s terminal</span><button class="copy" type="button">Copy</button></div><pre><code>git status</code></pre></div><div class="code out"><div class="code-head"><span>What you&#x27;ll see (your IDs, dates and paths will differ)</span></div><pre><code>On branch main
+nothing to commit, working tree clean</code></pre></div><div class="checkpoint"><div class="cp-title">✅ CHECKPOINT</div><strong>nothing to commit, working tree clean</strong>. VS Code: the letter beside <code>calc.py</code> disappears.</div></section>
+<section class="card" id="s13"><div class="card-head"><span class="badge">13</span><h3>git branch</h3></div><div class="say"><p>Now <code>main</code> exists. <code>*</code> = the branch you're on (also shown bottom-left in VS Code).</p></div><div class="code bash"><div class="code-head"><span>🍎 Mac · 🪟 Windows · same on both · type in VS Code&#x27;s terminal</span><button class="copy" type="button">Copy</button></div><pre><code>git branch</code></pre></div><div class="code out"><div class="code-head"><span>What you&#x27;ll see (your IDs, dates and paths will differ)</span></div><pre><code>* main</code></pre></div><details class="vars" open><summary>Variations</summary><table><tr><td><button class="chip" type="button" title="Click to copy">git branch -v</button></td><td>also show each branch's latest commit</td></tr></table></details></section>
+<h2 class="phase-title">Part 4 · Changing a tracked file</h2>
+<section class="card" id="s14"><div class="card-head"><span class="badge">14</span><h3>Make a change to the same file</h3></div><div class="say"><p>Add a <code>subtract</code> function to <code>calc.py</code> in VS Code: replace the contents with the version below and save.</p></div><div class="ide"><div class="ide-title">🧑‍💻 In VS Code</div><ol><li>Click <code>calc.py</code> in the Explorer.</li><li>Select all (<kbd>Cmd</kbd>/<kbd>Ctrl</kbd>+<kbd>A</kbd>) and paste the code below.</li><li>Save: <kbd>Cmd</kbd>+<kbd>S</kbd> (Mac) or <kbd>Ctrl</kbd>+<kbd>S</kbd> (Windows).</li></ol></div><div class="code python"><div class="code-head"><span>calc.py  ·  paste this into VS Code, then save</span><button class="copy" type="button">Copy</button></div><pre><code># calc.py - a tiny calculator
+
+
+def add(a, b):
+    return a + b
+
+
+def subtract(a, b):
+    return a - b
+
+
+print(&quot;2 + 3 =&quot;, add(2, 3))
+print(&quot;5 - 2 =&quot;, subtract(5, 2))</code></pre></div><div class="extra check"><div class="extra-title">🔎 Optional check</div><div class="os-grid"><div class="code bash"><div class="code-head"><span>🍎 Mac (Terminal / zsh)</span><button class="copy" type="button">Copy</button></div><pre><code>python3 calc.py</code></pre></div><div class="code bash"><div class="code-head"><span>🪟 Windows (PowerShell)</span><button class="copy" type="button">Copy</button></div><pre><code>python calc.py</code></pre></div></div><div class="code out"><div class="code-head"><span>What you&#x27;ll see (your IDs, dates and paths will differ)</span></div><pre><code>2 + 3 = 5
+5 - 2 = 3</code></pre></div></div></section>
+<section class="card" id="s15"><div class="card-head"><span class="badge">15</span><h3>git status</h3></div><div class="say"><p><code>calc.py</code> is <strong>tracked</strong>, so Git compares it with the last commit and reports it as <strong>modified</strong>: changed on your desk, not yet staged.</p></div><div class="code bash"><div class="code-head"><span>🍎 Mac · 🪟 Windows · same on both · type in VS Code&#x27;s terminal</span><button class="copy" type="button">Copy</button></div><pre><code>git status</code></pre></div><div class="code out"><div class="code-head"><span>What you&#x27;ll see (your IDs, dates and paths will differ)</span></div><pre><code>On branch main
+Changes not staged for commit:
+  (use &quot;git add &lt;file&gt;...&quot; to update what will be committed)
+  (use &quot;git restore &lt;file&gt;...&quot; to discard changes in working directory)
+	modified:   calc.py
+
+no changes added to commit (use &quot;git add&quot; and/or &quot;git commit -a&quot;)</code></pre></div><div class="checkpoint"><div class="cp-title">✅ CHECKPOINT</div><strong>Changes not staged for commit: modified: calc.py</strong> (red). VS Code shows <strong>M</strong> and coloured bars beside the changed lines.</div></section>
+<section class="card" id="s16"><div class="card-head"><span class="badge">16</span><h3>git diff</h3></div><div class="say"><p>Shows exactly which lines changed: <code>+</code> added, <code>-</code> removed. Long output opens a viewer: press <strong>q</strong> to quit.</p></div><div class="code bash"><div class="code-head"><span>🍎 Mac · 🪟 Windows · same on both · type in VS Code&#x27;s terminal</span><button class="copy" type="button">Copy</button></div><pre><code>git diff</code></pre></div><div class="code out"><div class="code-head"><span>What you&#x27;ll see (your IDs, dates and paths will differ)</span></div><pre><code>diff --git a/calc.py b/calc.py
+index 9384cae..87cdf82 100644
+--- a/calc.py
++++ b/calc.py
+@@ -5,4 +5,9 @@ def add(a, b):
+     return a + b
+ 
+ 
++def subtract(a, b):
++    return a - b
++
++
+ print(&quot;2 + 3 =&quot;, add(2, 3))
++print(&quot;5 - 2 =&quot;, subtract(5, 2))</code></pre></div><details class="vars" open><summary>Variations</summary><table><tr><td><button class="chip" type="button" title="Click to copy">git diff --staged</button></td><td>changes already added</td></tr><tr><td><button class="chip" type="button" title="Click to copy">git diff --stat</button></td><td>summary only</td></tr><tr><td><button class="chip" type="button" title="Click to copy">git diff calc.py</button></td><td>one file only</td></tr></table></details></section>
+<section class="card" id="s17"><div class="card-head"><span class="badge">17</span><h3>git add calc.py</h3></div><div class="say"><p>Stage the change.</p></div><div class="code bash"><div class="code-head"><span>🍎 Mac · 🪟 Windows · same on both · type in VS Code&#x27;s terminal</span><button class="copy" type="button">Copy</button></div><pre><code>git add calc.py</code></pre></div><div class="silent">No output: in the terminal, silence usually means it worked.</div></section>
+<section class="card" id="s18"><div class="card-head"><span class="badge">18</span><h3>git status</h3></div><div class="say"><p>Now under <em>Changes to be committed</em>, marked <strong>modified</strong> (green).</p></div><div class="code bash"><div class="code-head"><span>🍎 Mac · 🪟 Windows · same on both · type in VS Code&#x27;s terminal</span><button class="copy" type="button">Copy</button></div><pre><code>git status</code></pre></div><div class="code out"><div class="code-head"><span>What you&#x27;ll see (your IDs, dates and paths will differ)</span></div><pre><code>On branch main
+Changes to be committed:
+  (use &quot;git restore --staged &lt;file&gt;...&quot; to unstage)
+	modified:   calc.py</code></pre></div></section>
+<section class="card" id="s19"><div class="card-head"><span class="badge">19</span><h3>git commit -m</h3></div><div class="say"><p>Save the second snapshot.</p></div><div class="code bash"><div class="code-head"><span>🍎 Mac · 🪟 Windows · same on both · type in VS Code&#x27;s terminal</span><button class="copy" type="button">Copy</button></div><pre><code>git commit -m &quot;Add subtract()&quot;</code></pre></div><div class="code out"><div class="code-head"><span>What you&#x27;ll see (your IDs, dates and paths will differ)</span></div><pre><code>[main 54c0557] Add subtract()
+ 1 file changed, 5 insertions(+)</code></pre></div></section>
+<h2 class="phase-title">Part 5 · Reading history</h2>
+<section class="card" id="s20"><div class="card-head"><span class="badge">20</span><h3>git log</h3></div><div class="say"><p>Every commit, newest first: full ID, author, date, message. <code>(HEAD -&gt; main)</code> = you are here. Press <strong>q</strong> if a viewer opens.</p></div><div class="code bash"><div class="code-head"><span>🍎 Mac · 🪟 Windows · same on both · type in VS Code&#x27;s terminal</span><button class="copy" type="button">Copy</button></div><pre><code>git log</code></pre></div><div class="code out"><div class="code-head"><span>What you&#x27;ll see (your IDs, dates and paths will differ)</span></div><pre><code>commit 54c05572f414077c0adc11b1910db43aceca4406 (HEAD -&gt; main)
+Author: Your Name &lt;you@example.com&gt;
+Date:   Sat Oct 10 10:00:26 2026 +0530
+
+    Add subtract()
+
+commit a015464045b2691290362df6da1503b9671593ce
+Author: Your Name &lt;you@example.com&gt;
+Date:   Sat Oct 10 10:00:17 2026 +0530
+
+    Add calculator with add()</code></pre></div><details class="vars" open><summary>Variations</summary><table><tr><td><button class="chip" type="button" title="Click to copy">git log -n 1</button></td><td>only the newest commit</td></tr><tr><td><button class="chip" type="button" title="Click to copy">git log -p</button></td><td>with each commit's changes</td></tr><tr><td><button class="chip" type="button" title="Click to copy">git show HEAD</button></td><td>the latest commit in detail</td></tr></table></details></section>
+<section class="card" id="s21"><div class="card-head"><span class="badge">21</span><h3>git log --oneline</h3></div><div class="say"><p>One line per commit: short ID and message.</p></div><div class="code bash"><div class="code-head"><span>🍎 Mac · 🪟 Windows · same on both · type in VS Code&#x27;s terminal</span><button class="copy" type="button">Copy</button></div><pre><code>git log --oneline</code></pre></div><div class="code out"><div class="code-head"><span>What you&#x27;ll see (your IDs, dates and paths will differ)</span></div><pre><code>54c0557 (HEAD -&gt; main) Add subtract()
+a015464 Add calculator with add()</code></pre></div><details class="vars" open><summary>Variations</summary><table><tr><td><button class="chip" type="button" title="Click to copy">git log --oneline --graph --all</button></td><td>draw all branches</td></tr><tr><td><button class="chip" type="button" title="Click to copy">git log --oneline -3</button></td><td>last 3 only</td></tr></table></details></section>
+<h2 class="phase-title">Part 6 · Undoing changes</h2>
+<section class="card" id="s22"><div class="card-head"><span class="badge">22</span><h3>Make a change to the same file (a mistake)</h3></div><div class="say"><p>Pretend you made a mess: add a line that breaks the program, and save.</p></div><div class="ide"><div class="ide-title">🧑‍💻 In VS Code</div><ol><li>In <code>calc.py</code>, add a new last line: <code>oops</code></li><li>Save: <kbd>Cmd</kbd>+<kbd>S</kbd> (Mac) or <kbd>Ctrl</kbd>+<kbd>S</kbd> (Windows).</li></ol></div><div class="extra check"><div class="extra-title">🔎 Optional check</div><div class="os-grid"><div class="code bash"><div class="code-head"><span>🍎 Mac (Terminal / zsh)</span><button class="copy" type="button">Copy</button></div><pre><code>python3 calc.py</code></pre></div><div class="code bash"><div class="code-head"><span>🪟 Windows (PowerShell)</span><button class="copy" type="button">Copy</button></div><pre><code>python calc.py</code></pre></div></div><div class="code out"><div class="code-head"><span>What you&#x27;ll see (your IDs, dates and paths will differ)</span></div><pre><code>2 + 3 = 5
+5 - 2 = 3
+Traceback (most recent call last):
+  File &quot;/Users/you/my-calc/calc.py&quot;, line 14, in &lt;module&gt;
+    oops
+NameError: name &#x27;oops&#x27; is not defined</code></pre></div></div></section>
+<section class="card" id="s23"><div class="card-head"><span class="badge">23</span><h3>git restore calc.py</h3></div><div class="say"><p>Puts the file back exactly as in the last commit. The <code>oops</code> line vanishes from the VS Code editor by itself. Unsaved-to-Git changes thrown away can't be recovered.</p></div><div class="code bash"><div class="code-head"><span>🍎 Mac · 🪟 Windows · same on both · type in VS Code&#x27;s terminal</span><button class="copy" type="button">Copy</button></div><pre><code>git restore calc.py</code></pre></div><div class="silent">No output: in the terminal, silence usually means it worked.</div><div class="extra check"><div class="extra-title">🔎 Optional check</div><div class="os-grid"><div class="code bash"><div class="code-head"><span>🍎 Mac (Terminal / zsh)</span><button class="copy" type="button">Copy</button></div><pre><code>python3 calc.py</code></pre></div><div class="code bash"><div class="code-head"><span>🪟 Windows (PowerShell)</span><button class="copy" type="button">Copy</button></div><pre><code>python calc.py</code></pre></div></div><div class="code out"><div class="code-head"><span>What you&#x27;ll see (your IDs, dates and paths will differ)</span></div><pre><code>2 + 3 = 5
+5 - 2 = 3</code></pre></div></div><details class="vars" open><summary>Variations</summary><table><tr><td><button class="chip" type="button" title="Click to copy">git restore .</button></td><td>throw away ALL unstaged changes</td></tr><tr><td><button class="chip" type="button" title="Click to copy">git restore --source HEAD~1 calc.py</button></td><td>the version from one commit earlier</td></tr><tr><td><button class="chip" type="button" title="Click to copy">git checkout -- calc.py</button></td><td>older way to do the same</td></tr></table></details></section>
+<section class="card" id="s24"><div class="card-head"><span class="badge">24</span><h3>Make a change to the same file</h3></div><div class="say"><p>This time a change you might want: a reminder comment.</p></div><div class="ide"><div class="ide-title">🧑‍💻 In VS Code</div><ol><li>In <code>calc.py</code>, add a new last line: <code># TODO: add multiply()</code></li><li>Save: <kbd>Cmd</kbd>+<kbd>S</kbd> (Mac) or <kbd>Ctrl</kbd>+<kbd>S</kbd> (Windows).</li></ol></div></section>
+<section class="card" id="s25"><div class="card-head"><span class="badge">25</span><h3>git status</h3></div><div class="say"><p><code>calc.py</code> is <strong>modified</strong> (VS Code: <strong>M</strong>).</p></div><div class="code bash"><div class="code-head"><span>🍎 Mac · 🪟 Windows · same on both · type in VS Code&#x27;s terminal</span><button class="copy" type="button">Copy</button></div><pre><code>git status</code></pre></div><div class="code out"><div class="code-head"><span>What you&#x27;ll see (your IDs, dates and paths will differ)</span></div><pre><code>On branch main
+Changes not staged for commit:
+  (use &quot;git add &lt;file&gt;...&quot; to update what will be committed)
+  (use &quot;git restore &lt;file&gt;...&quot; to discard changes in working directory)
+	modified:   calc.py
+
+no changes added to commit (use &quot;git add&quot; and/or &quot;git commit -a&quot;)</code></pre></div></section>
+<section class="card" id="s26"><div class="card-head"><span class="badge">26</span><h3>git add calc.py</h3></div><div class="say"><p>Stage it, as if you were about to commit.</p></div><div class="code bash"><div class="code-head"><span>🍎 Mac · 🪟 Windows · same on both · type in VS Code&#x27;s terminal</span><button class="copy" type="button">Copy</button></div><pre><code>git add calc.py</code></pre></div><div class="silent">No output: in the terminal, silence usually means it worked.</div></section>
+<section class="card" id="s27"><div class="card-head"><span class="badge">27</span><h3>git restore --staged calc.py</h3></div><div class="say"><p>Changed your mind? <code>--staged</code> takes the file off the staging tray. Your edit is <strong>still in the file</strong>; it's just not staged.</p></div><div class="code bash"><div class="code-head"><span>🍎 Mac · 🪟 Windows · same on both · type in VS Code&#x27;s terminal</span><button class="copy" type="button">Copy</button></div><pre><code>git restore --staged calc.py</code></pre></div><div class="silent">No output: in the terminal, silence usually means it worked.</div><div class="extra check"><div class="extra-title">🔎 Optional check</div><div class="code bash"><div class="code-head"><span>🍎 Mac · 🪟 Windows · same on both · type in VS Code&#x27;s terminal</span><button class="copy" type="button">Copy</button></div><pre><code>git status</code></pre></div><div class="code out"><div class="code-head"><span>What you&#x27;ll see (your IDs, dates and paths will differ)</span></div><pre><code>On branch main
+Changes not staged for commit:
+  (use &quot;git add &lt;file&gt;...&quot; to update what will be committed)
+  (use &quot;git restore &lt;file&gt;...&quot; to discard changes in working directory)
+	modified:   calc.py
+
+no changes added to commit (use &quot;git add&quot; and/or &quot;git commit -a&quot;)</code></pre></div></div><details class="vars" open><summary>Variations</summary><table><tr><td><button class="chip" type="button" title="Click to copy">git restore --staged .</button></td><td>unstage everything</td></tr><tr><td><button class="chip" type="button" title="Click to copy">git reset calc.py</button></td><td>older way to unstage</td></tr></table></details></section>
+<section class="card" id="s28"><div class="card-head"><span class="badge">28</span><h3>git log</h3></div><div class="say"><p>Still two commits: staging and unstaging never change history.</p></div><div class="code bash"><div class="code-head"><span>🍎 Mac · 🪟 Windows · same on both · type in VS Code&#x27;s terminal</span><button class="copy" type="button">Copy</button></div><pre><code>git log</code></pre></div><div class="code out"><div class="code-head"><span>What you&#x27;ll see (your IDs, dates and paths will differ)</span></div><pre><code>commit 54c05572f414077c0adc11b1910db43aceca4406 (HEAD -&gt; main)
+Author: Your Name &lt;you@example.com&gt;
+Date:   Sat Oct 10 10:00:26 2026 +0530
+
+    Add subtract()
+
+commit a015464045b2691290362df6da1503b9671593ce
+Author: Your Name &lt;you@example.com&gt;
+Date:   Sat Oct 10 10:00:17 2026 +0530
+
+    Add calculator with add()</code></pre></div><div class="extra tidy"><div class="extra-title">🧹 Tidy-up before the next step</div><p>The TODO line is still in <code>calc.py</code>. Remove it so the next steps stay clean.</p><ol><li>In <code>calc.py</code>, delete the <code># TODO: add multiply()</code> line and save. (Or run <code>git restore calc.py</code>.)</li></ol></div></section>
+<h2 class="phase-title">Part 7 · More files, and undoing commits</h2>
+<section class="card" id="s29"><div class="card-head"><span class="badge">29</span><h3>Add a file in VS Code: utils.py</h3></div><div class="say"><p>Create a second Python file.</p></div><div class="ide"><div class="ide-title">🧑‍💻 In VS Code</div><ol><li>In VS Code's <strong>Explorer</strong> (left sidebar), hover over the <strong>MY-CALC</strong> heading and click the <strong>New File</strong> icon (📄+). Type <code>utils.py</code> and press <kbd>Enter</kbd>.</li><li>Paste the code below into the empty editor.</li><li>Save: <kbd>Cmd</kbd>+<kbd>S</kbd> (Mac) or <kbd>Ctrl</kbd>+<kbd>S</kbd> (Windows).</li></ol></div><div class="code python"><div class="code-head"><span>utils.py  ·  paste this into VS Code, then save</span><button class="copy" type="button">Copy</button></div><pre><code># utils.py - small helpers
+
+def round2(x):
+    return round(x, 2)
+
+
+print(&quot;round2(3.14159) =&quot;, round2(3.14159))</code></pre></div></section>
+<section class="card" id="s30"><div class="card-head"><span class="badge">30</span><h3>git status</h3></div><div class="say"><p>New file, <strong>untracked</strong> (VS Code: <strong>U</strong>).</p></div><div class="code bash"><div class="code-head"><span>🍎 Mac · 🪟 Windows · same on both · type in VS Code&#x27;s terminal</span><button class="copy" type="button">Copy</button></div><pre><code>git status</code></pre></div><div class="code out"><div class="code-head"><span>What you&#x27;ll see (your IDs, dates and paths will differ)</span></div><pre><code>On branch main
+Untracked files:
+  (use &quot;git add &lt;file&gt;...&quot; to include in what will be committed)
+	utils.py
+
+nothing added to commit but untracked files present (use &quot;git add&quot; to track)</code></pre></div></section>
+<section class="card" id="s31"><div class="card-head"><span class="badge">31</span><h3>git add utils.py</h3></div><div class="say"><p>Stage it.</p></div><div class="code bash"><div class="code-head"><span>🍎 Mac · 🪟 Windows · same on both · type in VS Code&#x27;s terminal</span><button class="copy" type="button">Copy</button></div><pre><code>git add utils.py</code></pre></div><div class="silent">No output: in the terminal, silence usually means it worked.</div></section>
+<section class="card" id="s32"><div class="card-head"><span class="badge">32</span><h3>git commit -m</h3></div><div class="say"><p>Third commit.</p></div><div class="code bash"><div class="code-head"><span>🍎 Mac · 🪟 Windows · same on both · type in VS Code&#x27;s terminal</span><button class="copy" type="button">Copy</button></div><pre><code>git commit -m &quot;Add utils module&quot;</code></pre></div><div class="code out"><div class="code-head"><span>What you&#x27;ll see (your IDs, dates and paths will differ)</span></div><pre><code>[main 806ecf3] Add utils module
+ 1 file changed, 7 insertions(+)
+ create mode 100644 utils.py</code></pre></div></section>
+<section class="card" id="s33"><div class="card-head"><span class="badge">33</span><h3>Add a file in VS Code: test_calc.py</h3></div><div class="say"><p>Create a third Python file.</p></div><div class="ide"><div class="ide-title">🧑‍💻 In VS Code</div><ol><li>In VS Code's <strong>Explorer</strong> (left sidebar), hover over the <strong>MY-CALC</strong> heading and click the <strong>New File</strong> icon (📄+). Type <code>test_calc.py</code> and press <kbd>Enter</kbd>.</li><li>Paste the code below into the empty editor.</li><li>Save: <kbd>Cmd</kbd>+<kbd>S</kbd> (Mac) or <kbd>Ctrl</kbd>+<kbd>S</kbd> (Windows).</li></ol></div><div class="code python"><div class="code-head"><span>test_calc.py  ·  paste this into VS Code, then save</span><button class="copy" type="button">Copy</button></div><pre><code># test_calc.py - a quick check
+
+def check():
+    return 2 + 3 == 5
+
+
+print(&quot;tests pass:&quot;, check())</code></pre></div></section>
+<section class="card" id="s34"><div class="card-head"><span class="badge">34</span><h3>git status</h3></div><div class="say"><p>Untracked.</p></div><div class="code bash"><div class="code-head"><span>🍎 Mac · 🪟 Windows · same on both · type in VS Code&#x27;s terminal</span><button class="copy" type="button">Copy</button></div><pre><code>git status</code></pre></div><div class="code out"><div class="code-head"><span>What you&#x27;ll see (your IDs, dates and paths will differ)</span></div><pre><code>On branch main
+Untracked files:
+  (use &quot;git add &lt;file&gt;...&quot; to include in what will be committed)
+	test_calc.py
+
+nothing added to commit but untracked files present (use &quot;git add&quot; to track)</code></pre></div></section>
+<section class="card" id="s35"><div class="card-head"><span class="badge">35</span><h3>git add test_calc.py</h3></div><div class="say"><p>Stage it.</p></div><div class="code bash"><div class="code-head"><span>🍎 Mac · 🪟 Windows · same on both · type in VS Code&#x27;s terminal</span><button class="copy" type="button">Copy</button></div><pre><code>git add test_calc.py</code></pre></div><div class="silent">No output: in the terminal, silence usually means it worked.</div></section>
+<section class="card" id="s36"><div class="card-head"><span class="badge">36</span><h3>git commit -m</h3></div><div class="say"><p>Fourth commit.</p></div><div class="code bash"><div class="code-head"><span>🍎 Mac · 🪟 Windows · same on both · type in VS Code&#x27;s terminal</span><button class="copy" type="button">Copy</button></div><pre><code>git commit -m &quot;Add a quick test&quot;</code></pre></div><div class="code out"><div class="code-head"><span>What you&#x27;ll see (your IDs, dates and paths will differ)</span></div><pre><code>[main 4082975] Add a quick test
+ 1 file changed, 7 insertions(+)
+ create mode 100644 test_calc.py</code></pre></div></section>
+<section class="card" id="s37"><div class="card-head"><span class="badge">37</span><h3>Add a file in VS Code: main.py</h3></div><div class="say"><p>Create a fourth Python file.</p></div><div class="ide"><div class="ide-title">🧑‍💻 In VS Code</div><ol><li>In VS Code's <strong>Explorer</strong> (left sidebar), hover over the <strong>MY-CALC</strong> heading and click the <strong>New File</strong> icon (📄+). Type <code>main.py</code> and press <kbd>Enter</kbd>.</li><li>Paste the code below into the empty editor.</li><li>Save: <kbd>Cmd</kbd>+<kbd>S</kbd> (Mac) or <kbd>Ctrl</kbd>+<kbd>S</kbd> (Windows).</li></ol></div><div class="code python"><div class="code-head"><span>main.py  ·  paste this into VS Code, then save</span><button class="copy" type="button">Copy</button></div><pre><code># main.py - the starting point
+
+def greet():
+    return &quot;Welcome to my-calc!&quot;
+
+
+print(greet())</code></pre></div></section>
+<section class="card" id="s38"><div class="card-head"><span class="badge">38</span><h3>git status</h3></div><div class="say"><p><code>main.py</code> is untracked.</p></div><div class="code bash"><div class="code-head"><span>🍎 Mac · 🪟 Windows · same on both · type in VS Code&#x27;s terminal</span><button class="copy" type="button">Copy</button></div><pre><code>git status</code></pre></div><div class="code out"><div class="code-head"><span>What you&#x27;ll see (your IDs, dates and paths will differ)</span></div><pre><code>On branch main
+Untracked files:
+  (use &quot;git add &lt;file&gt;...&quot; to include in what will be committed)
+	main.py
+
+nothing added to commit but untracked files present (use &quot;git add&quot; to track)</code></pre></div></section>
+<section class="card" id="s39"><div class="card-head"><span class="badge">39</span><h3>git commit -m (without git add)</h3></div><div class="say"><p>We skipped <code>git add</code>, so Git refuses: <em>nothing added to commit but untracked files present</em>. No commit is made: Git only commits what's staged.</p></div><div class="code bash"><div class="code-head"><span>🍎 Mac · 🪟 Windows · same on both · type in VS Code&#x27;s terminal</span><button class="copy" type="button">Copy</button></div><pre><code>git commit -m &quot;Add main&quot;</code></pre></div><div class="code out"><div class="code-head"><span>What you&#x27;ll see (your IDs, dates and paths will differ)</span></div><pre><code>On branch main
+Untracked files:
+  (use &quot;git add &lt;file&gt;...&quot; to include in what will be committed)
+	main.py
+
+nothing added to commit but untracked files present (use &quot;git add&quot; to track)</code></pre></div><div class="warn">⚠️ This 'error' is expected. Read Git's hint: it tells you to use git add.</div></section>
+<section class="card" id="s40"><div class="card-head"><span class="badge">40</span><h3>git reset --soft HEAD~1</h3></div><div class="say"><p><code>HEAD~1</code> = one commit back. <code>--soft</code> removes the last commit (<em>Add a quick test</em>) from history but keeps <code>test_calc.py</code> <strong>staged</strong>. Only for commits you haven't pushed.</p></div><div class="code bash"><div class="code-head"><span>🍎 Mac · 🪟 Windows · same on both · type in VS Code&#x27;s terminal</span><button class="copy" type="button">Copy</button></div><pre><code>git reset --soft HEAD~1</code></pre></div><div class="silent">No output: in the terminal, silence usually means it worked.</div><div class="extra check"><div class="extra-title">🔎 Optional check</div><div class="code bash"><div class="code-head"><span>🍎 Mac · 🪟 Windows · same on both · type in VS Code&#x27;s terminal</span><button class="copy" type="button">Copy</button></div><pre><code>git log --oneline</code></pre></div><div class="code out"><div class="code-head"><span>What you&#x27;ll see (your IDs, dates and paths will differ)</span></div><pre><code>806ecf3 (HEAD -&gt; main) Add utils module
+54c0557 Add subtract()
+a015464 Add calculator with add()</code></pre></div></div><details class="vars" open><summary>Variations</summary><table><tr><td><button class="chip" type="button" title="Click to copy">git reset HEAD~1</button></td><td>--mixed (default): undo commit, changes unstaged</td></tr><tr><td><button class="chip" type="button" title="Click to copy">git reset --hard HEAD~1</button></td><td>undo AND delete the changes. Dangerous!</td></tr><tr><td><button class="chip" type="button" title="Click to copy">git reset --soft HEAD~2</button></td><td>undo the last two commits</td></tr></table></details></section>
+<section class="card" id="s41"><div class="card-head"><span class="badge">41</span><h3>git status</h3></div><div class="say"><p><code>test_calc.py</code> is staged (kept by <code>--soft</code>); <code>main.py</code> is untracked.</p></div><div class="code bash"><div class="code-head"><span>🍎 Mac · 🪟 Windows · same on both · type in VS Code&#x27;s terminal</span><button class="copy" type="button">Copy</button></div><pre><code>git status</code></pre></div><div class="code out"><div class="code-head"><span>What you&#x27;ll see (your IDs, dates and paths will differ)</span></div><pre><code>On branch main
+Changes to be committed:
+  (use &quot;git restore --staged &lt;file&gt;...&quot; to unstage)
+	new file:   test_calc.py
+
+Untracked files:
+  (use &quot;git add &lt;file&gt;...&quot; to include in what will be committed)
+	main.py</code></pre></div></section>
+<section class="card" id="s42"><div class="card-head"><span class="badge">42</span><h3>git add .</h3></div><div class="say"><p>The dot means <em>everything in this folder</em>: both <code>test_calc.py</code> and <code>main.py</code> are now staged.</p></div><div class="code bash"><div class="code-head"><span>🍎 Mac · 🪟 Windows · same on both · type in VS Code&#x27;s terminal</span><button class="copy" type="button">Copy</button></div><pre><code>git add .</code></pre></div><div class="silent">No output: in the terminal, silence usually means it worked.</div></section>
+<section class="card" id="s43"><div class="card-head"><span class="badge">43</span><h3>git commit -m</h3></div><div class="say"><p>Both files go into one commit.</p></div><div class="code bash"><div class="code-head"><span>🍎 Mac · 🪟 Windows · same on both · type in VS Code&#x27;s terminal</span><button class="copy" type="button">Copy</button></div><pre><code>git commit -m &quot;Add test and main&quot;</code></pre></div><div class="code out"><div class="code-head"><span>What you&#x27;ll see (your IDs, dates and paths will differ)</span></div><pre><code>[main 1c6b3b8] Add test and main
+ 2 files changed, 14 insertions(+)
+ create mode 100644 main.py
+ create mode 100644 test_calc.py</code></pre></div></section>
+<section class="card" id="s44"><div class="card-head"><span class="badge">44</span><h3>git reset HEAD~1</h3></div><div class="say"><p>Without <code>--soft</code>, the default <code>--mixed</code> removes the commit <strong>and</strong> unstages its files. They're untracked again, but not deleted.</p></div><div class="code bash"><div class="code-head"><span>🍎 Mac · 🪟 Windows · same on both · type in VS Code&#x27;s terminal</span><button class="copy" type="button">Copy</button></div><pre><code>git reset HEAD~1</code></pre></div><div class="silent">No output: in the terminal, silence usually means it worked.</div><div class="extra check"><div class="extra-title">🔎 Optional check</div><div class="code bash"><div class="code-head"><span>🍎 Mac · 🪟 Windows · same on both · type in VS Code&#x27;s terminal</span><button class="copy" type="button">Copy</button></div><pre><code>git status</code></pre></div><div class="code out"><div class="code-head"><span>What you&#x27;ll see (your IDs, dates and paths will differ)</span></div><pre><code>On branch main
+Untracked files:
+  (use &quot;git add &lt;file&gt;...&quot; to include in what will be committed)
+	main.py
+	test_calc.py
+
+nothing added to commit but untracked files present (use &quot;git add&quot; to track)</code></pre></div></div></section>
+<section class="card" id="s45"><div class="card-head"><span class="badge">45</span><h3>Check the files in the directory</h3></div><div class="say"><p>Both files are still there (also in VS Code's Explorer): a mixed reset never deletes your work.</p></div><div class="os-grid"><div class="code bash"><div class="code-head"><span>🍎 Mac (Terminal / zsh)</span><button class="copy" type="button">Copy</button></div><pre><code>ls -la</code></pre></div><div class="code bash"><div class="code-head"><span>🪟 Windows (PowerShell)</span><button class="copy" type="button">Copy</button></div><pre><code>Get-ChildItem -Force</code></pre></div></div><div class="os-grid"><div class="code out"><div class="code-head"><span>What you&#x27;ll see on 🍎 Mac</span></div><pre><code>total 32
+drwxr-xr-x@  7 you  staff  224 Oct 10 10:00 .
+drwxr-xr-x@  4 you  staff  128 Oct 10 10:00 ..
+drwxr-xr-x@ 13 you  staff  416 Oct 10 10:00 .git
+-rw-r--r--@  1 you  staff  166 Oct 10 10:00 calc.py
+-rw-r--r--@  1 you  staff   95 Oct 10 10:00 main.py
+-rw-r--r--@  1 you  staff   99 Oct 10 10:00 test_calc.py
+-rw-r--r--@  1 you  staff  112 Oct 10 10:00 utils.py</code></pre></div><div class="code out"><div class="code-head"><span>What you&#x27;ll see on 🪟 Windows</span></div><pre><code>
+    Directory: C:\Users\you\my-calc
+
+Mode                 LastWriteTime         Length Name
+----                 -------------         ------ ----
+d--h--          10/10/2026  10:00 AM                .git
+-a----          10/10/2026  10:00 AM            166 calc.py
+-a----          10/10/2026  10:00 AM             95 main.py
+-a----          10/10/2026  10:00 AM             99 test_calc.py
+-a----          10/10/2026  10:00 AM            112 utils.py</code></pre></div></div><div class="extra tidy"><div class="extra-title">🧹 Tidy-up before the next step</div><p>Commit the two files again, so they don't hang around as untracked files for the rest of the exercise.</p><div class="code bash"><div class="code-head"><span>🍎 Mac · 🪟 Windows · same on both · type in VS Code&#x27;s terminal</span><button class="copy" type="button">Copy</button></div><pre><code>git add .
+git commit -m &quot;Add test and main&quot;
+git log --oneline</code></pre></div><div class="code out"><div class="code-head"><span>What you&#x27;ll see (your IDs, dates and paths will differ)</span></div><pre><code>$ git add .
+
+
+$ git commit -m &quot;Add test and main&quot;
+[main 2d41aad] Add test and main
+ 2 files changed, 14 insertions(+)
+ create mode 100644 main.py
+ create mode 100644 test_calc.py
+
+$ git log --oneline
+2d41aad (HEAD -&gt; main) Add test and main
+806ecf3 Add utils module
+54c0557 Add subtract()
+a015464 Add calculator with add()</code></pre></div></div><details class="vars" open><summary>Variations</summary><table><tr><td><button class="chip" type="button" title="Click to copy">ls -a</button></td><td>🍎 Mac: names only, including hidden files</td></tr><tr><td><button class="chip" type="button" title="Click to copy">ls -lah</button></td><td>🍎 Mac: details with friendly sizes (K, M)</td></tr><tr><td><button class="chip" type="button" title="Click to copy">dir -Force</button></td><td>🪟 PowerShell: same as Get-ChildItem -Force (short alias)</td></tr><tr><td><button class="chip" type="button" title="Click to copy">dir /a</button></td><td>🪟 Command Prompt (cmd.exe): show all files, including hidden</td></tr><tr><td><button class="chip" type="button" title="Click to copy">ls -la</button></td><td>🪟 Git Bash on Windows: works exactly like on a Mac</td></tr></table></details></section>
+<h2 class="phase-title">Part 8 · git revert</h2>
+<section class="card" id="s46"><div class="card-head"><span class="badge">46</span><h3>git revert <commit-id></h3></div><div class="say"><p><code>git revert</code> makes a <strong>new commit that does the opposite</strong> of an old one, without rewriting history: the safe undo for shared work.</p><p>Revert <em>Add utils module</em>: copy <strong>your</strong> ID for it from <code>git log --oneline</code> (it differs from the one below). <code>utils.py</code> disappears.</p><p>Git opens an editor for the message: close the VS Code tab, or in Vim press Esc, type <code>:wq</code>, Enter.</p></div><div class="code bash"><div class="code-head"><span>🍎 Mac · 🪟 Windows · same on both · type in VS Code&#x27;s terminal</span><button class="copy" type="button">Copy</button></div><pre><code>git revert 806ecf3</code></pre></div><div class="code out"><div class="code-head"><span>What you&#x27;ll see (your IDs, dates and paths will differ)</span></div><pre><code>[main 317c6fe] Revert &quot;Add utils module&quot;
+ 1 file changed, 7 deletions(-)
+ delete mode 100644 utils.py</code></pre></div><div class="extra check"><div class="extra-title">🔎 Optional check</div><div class="os-grid"><div class="code bash"><div class="code-head"><span>🍎 Mac (Terminal / zsh)</span><button class="copy" type="button">Copy</button></div><pre><code>ls
+git log --oneline</code></pre></div><div class="code bash"><div class="code-head"><span>🪟 Windows (PowerShell)</span><button class="copy" type="button">Copy</button></div><pre><code>dir
+git log --oneline</code></pre></div></div><div class="os-grid"><div class="code out"><div class="code-head"><span>What you&#x27;ll see on 🍎 Mac</span></div><pre><code>$ ls
+calc.py
+main.py
+test_calc.py
+
+$ git log --oneline
+317c6fe (HEAD -&gt; main) Revert &quot;Add utils module&quot;
+2d41aad Add test and main
+806ecf3 Add utils module
+54c0557 Add subtract()
+a015464 Add calculator with add()</code></pre></div><div class="code out"><div class="code-head"><span>What you&#x27;ll see on 🪟 Windows</span></div><pre><code>PS&gt; dir
+
+    Directory: C:\Users\you\my-calc
+
+Mode                 LastWriteTime         Length Name
+----                 -------------         ------ ----
+-a----          10/10/2026  10:00 AM            166 calc.py
+-a----          10/10/2026  10:00 AM             95 main.py
+-a----          10/10/2026  10:00 AM             99 test_calc.py
+
+PS&gt; git log --oneline
+317c6fe (HEAD -&gt; main) Revert &quot;Add utils module&quot;
+2d41aad Add test and main
+806ecf3 Add utils module
+54c0557 Add subtract()
+a015464 Add calculator with add()</code></pre></div></div></div><details class="vars" open><summary>Variations</summary><table><tr><td><button class="chip" type="button" title="Click to copy">git revert --no-edit 806ecf3</button></td><td>skip the editor</td></tr><tr><td><button class="chip" type="button" title="Click to copy">git revert HEAD</button></td><td>undo the latest commit</td></tr><tr><td><button class="chip" type="button" title="Click to copy">git revert --abort</button></td><td>cancel a revert that stopped halfway</td></tr></table></details></section>
+<section class="card" id="s47"><div class="card-head"><span class="badge">47</span><h3>git revert --no-commit</h3></div><div class="say"><p><code>--no-commit</code> applies the opposite changes and stages them, but doesn't commit, so you can look first. Here we revert the revert (<code>HEAD</code>), bringing <code>utils.py</code> back.</p></div><div class="code bash"><div class="code-head"><span>🍎 Mac · 🪟 Windows · same on both · type in VS Code&#x27;s terminal</span><button class="copy" type="button">Copy</button></div><pre><code>git revert --no-commit HEAD</code></pre></div><div class="silent">No output: in the terminal, silence usually means it worked.</div><div class="extra check"><div class="extra-title">🔎 Optional check</div><div class="code bash"><div class="code-head"><span>🍎 Mac · 🪟 Windows · same on both · type in VS Code&#x27;s terminal</span><button class="copy" type="button">Copy</button></div><pre><code>git status</code></pre></div><div class="code out"><div class="code-head"><span>What you&#x27;ll see (your IDs, dates and paths will differ)</span></div><pre><code>On branch main
+You are currently reverting commit 317c6fe.
+  (all conflicts fixed: run &quot;git revert --continue&quot;)
+  (use &quot;git revert --skip&quot; to skip this patch)
+  (use &quot;git revert --abort&quot; to cancel the revert operation)
+
+Changes to be committed:
+  (use &quot;git restore --staged &lt;file&gt;...&quot; to unstage)
+	new file:   utils.py</code></pre></div></div><div class="extra tidy"><div class="extra-title">🧹 Tidy-up before the next step</div><p>A <code>--no-commit</code> revert is finished by committing it yourself.</p><div class="code bash"><div class="code-head"><span>🍎 Mac · 🪟 Windows · same on both · type in VS Code&#x27;s terminal</span><button class="copy" type="button">Copy</button></div><pre><code>git commit -m &quot;Bring utils back&quot;</code></pre></div><div class="code out"><div class="code-head"><span>What you&#x27;ll see (your IDs, dates and paths will differ)</span></div><pre><code>[main db1b753] Bring utils back
+ 1 file changed, 7 insertions(+)
+ create mode 100644 utils.py</code></pre></div></div><details class="vars" open><summary>Variations</summary><table><tr><td><button class="chip" type="button" title="Click to copy">git revert --continue</button></td><td>finish with Git's default message</td></tr><tr><td><button class="chip" type="button" title="Click to copy">git revert --abort</button></td><td>cancel and go back</td></tr></table></details></section>
+<h2 class="phase-title">Part 9 · Branches</h2>
+<section class="card" id="s48"><div class="card-head"><span class="badge">48</span><h3>git branch feature-power</h3></div><div class="say"><p>Create a new branch at the current commit. It does <strong>not</strong> move you there.</p></div><div class="code bash"><div class="code-head"><span>🍎 Mac · 🪟 Windows · same on both · type in VS Code&#x27;s terminal</span><button class="copy" type="button">Copy</button></div><pre><code>git branch feature-power</code></pre></div><div class="silent">No output: in the terminal, silence usually means it worked.</div><details class="vars" open><summary>Variations</summary><table><tr><td><button class="chip" type="button" title="Click to copy">git switch -c feature-power</button></td><td>create AND switch</td></tr><tr><td><button class="chip" type="button" title="Click to copy">git branch -m old new</button></td><td>rename a branch</td></tr><tr><td><button class="chip" type="button" title="Click to copy">git branch -d feature-power</button></td><td>delete a merged branch</td></tr></table></details></section>
+<section class="card" id="s49"><div class="card-head"><span class="badge">49</span><h3>git branch</h3></div><div class="say"><p>Two branches; <code>*</code> is still on <code>main</code>.</p></div><div class="code bash"><div class="code-head"><span>🍎 Mac · 🪟 Windows · same on both · type in VS Code&#x27;s terminal</span><button class="copy" type="button">Copy</button></div><pre><code>git branch</code></pre></div><div class="code out"><div class="code-head"><span>What you&#x27;ll see (your IDs, dates and paths will differ)</span></div><pre><code>  feature-power
+* main</code></pre></div></section>
+<section class="card" id="s50"><div class="card-head"><span class="badge">50</span><h3>git switch main</h3></div><div class="say"><p>Already on <code>main</code>, so Git just says so.</p></div><div class="code bash"><div class="code-head"><span>🍎 Mac · 🪟 Windows · same on both · type in VS Code&#x27;s terminal</span><button class="copy" type="button">Copy</button></div><pre><code>git switch main</code></pre></div><div class="code out"><div class="code-head"><span>What you&#x27;ll see (your IDs, dates and paths will differ)</span></div><pre><code>Already on &#x27;main&#x27;</code></pre></div></section>
+<section class="card" id="s51"><div class="card-head"><span class="badge">51</span><h3>git checkout feature-power</h3></div><div class="say"><p>The older command for switching branches. VS Code's bottom-left now says <strong>feature-power</strong>.</p></div><div class="code bash"><div class="code-head"><span>🍎 Mac · 🪟 Windows · same on both · type in VS Code&#x27;s terminal</span><button class="copy" type="button">Copy</button></div><pre><code>git checkout feature-power</code></pre></div><div class="code out"><div class="code-head"><span>What you&#x27;ll see (your IDs, dates and paths will differ)</span></div><pre><code>Switched to branch &#x27;feature-power&#x27;</code></pre></div><div class="extra check"><div class="extra-title">🔎 Optional check</div><div class="code bash"><div class="code-head"><span>🍎 Mac · 🪟 Windows · same on both · type in VS Code&#x27;s terminal</span><button class="copy" type="button">Copy</button></div><pre><code>git branch</code></pre></div><div class="code out"><div class="code-head"><span>What you&#x27;ll see (your IDs, dates and paths will differ)</span></div><pre><code>* feature-power
+  main</code></pre></div></div><details class="vars" open><summary>Variations</summary><table><tr><td><button class="chip" type="button" title="Click to copy">git switch feature-power</button></td><td>the newer way</td></tr><tr><td><button class="chip" type="button" title="Click to copy">git checkout -b new-branch</button></td><td>create AND switch (older style)</td></tr><tr><td><button class="chip" type="button" title="Click to copy">git switch -</button></td><td>back to the previous branch</td></tr></table></details></section>
+<section class="card" id="s52"><div class="card-head"><span class="badge">52</span><h3>Add a file in VS Code: power.py</h3></div><div class="say"><p>Created on the checked-out branch <code>feature-power</code> only.</p></div><div class="ide"><div class="ide-title">🧑‍💻 In VS Code</div><ol><li>In VS Code's <strong>Explorer</strong> (left sidebar), hover over the <strong>MY-CALC</strong> heading and click the <strong>New File</strong> icon (📄+). Type <code>power.py</code> and press <kbd>Enter</kbd>.</li><li>Paste the code below into the empty editor.</li><li>Save: <kbd>Cmd</kbd>+<kbd>S</kbd> (Mac) or <kbd>Ctrl</kbd>+<kbd>S</kbd> (Windows).</li></ol></div><div class="code python"><div class="code-head"><span>power.py  ·  paste this into VS Code, then save</span><button class="copy" type="button">Copy</button></div><pre><code># power.py - powers (made on the feature branch)
+
+def power(a, b):
+    return a ** b
+
+
+print(&quot;2 ** 10 =&quot;, power(2, 10))</code></pre></div></section>
+<section class="card" id="s53"><div class="card-head"><span class="badge">53</span><h3>List the files in the directory</h3></div><div class="say"><p><code>power.py</code> is here, on the feature branch.</p></div><div class="os-grid"><div class="code bash"><div class="code-head"><span>🍎 Mac (Terminal / zsh)</span><button class="copy" type="button">Copy</button></div><pre><code>ls</code></pre></div><div class="code bash"><div class="code-head"><span>🪟 Windows (PowerShell)</span><button class="copy" type="button">Copy</button></div><pre><code>dir</code></pre></div></div><div class="os-grid"><div class="code out"><div class="code-head"><span>What you&#x27;ll see on 🍎 Mac</span></div><pre><code>calc.py
+main.py
+power.py
+test_calc.py
+utils.py</code></pre></div><div class="code out"><div class="code-head"><span>What you&#x27;ll see on 🪟 Windows</span></div><pre><code>
+    Directory: C:\Users\you\my-calc
+
+Mode                 LastWriteTime         Length Name
+----                 -------------         ------ ----
+-a----          10/10/2026  10:00 AM            166 calc.py
+-a----          10/10/2026  10:00 AM             95 main.py
+-a----          10/10/2026  10:00 AM            120 power.py
+-a----          10/10/2026  10:00 AM             99 test_calc.py
+-a----          10/10/2026  10:00 AM            112 utils.py</code></pre></div></div></section>
+<section class="card" id="s54"><div class="card-head"><span class="badge">54</span><h3>git status</h3></div><div class="say"><p>First line: <em>On branch feature-power</em>.</p></div><div class="code bash"><div class="code-head"><span>🍎 Mac · 🪟 Windows · same on both · type in VS Code&#x27;s terminal</span><button class="copy" type="button">Copy</button></div><pre><code>git status</code></pre></div><div class="code out"><div class="code-head"><span>What you&#x27;ll see (your IDs, dates and paths will differ)</span></div><pre><code>On branch feature-power
+Untracked files:
+  (use &quot;git add &lt;file&gt;...&quot; to include in what will be committed)
+	power.py
+
+nothing added to commit but untracked files present (use &quot;git add&quot; to track)</code></pre></div></section>
+<section class="card" id="s55"><div class="card-head"><span class="badge">55</span><h3>git add power.py</h3></div><div class="say"><p>Stage it.</p></div><div class="code bash"><div class="code-head"><span>🍎 Mac · 🪟 Windows · same on both · type in VS Code&#x27;s terminal</span><button class="copy" type="button">Copy</button></div><pre><code>git add power.py</code></pre></div><div class="silent">No output: in the terminal, silence usually means it worked.</div></section>
+<section class="card" id="s56"><div class="card-head"><span class="badge">56</span><h3>git commit -m</h3></div><div class="say"><p>Commit on the feature branch.</p></div><div class="code bash"><div class="code-head"><span>🍎 Mac · 🪟 Windows · same on both · type in VS Code&#x27;s terminal</span><button class="copy" type="button">Copy</button></div><pre><code>git commit -m &quot;Add power()&quot;</code></pre></div><div class="code out"><div class="code-head"><span>What you&#x27;ll see (your IDs, dates and paths will differ)</span></div><pre><code>[feature-power 8208fda] Add power()
+ 1 file changed, 7 insertions(+)
+ create mode 100644 power.py</code></pre></div></section>
+<h2 class="phase-title">Part 10 · git merge</h2>
+<section class="card" id="s57"><div class="card-head"><span class="badge">57</span><h3>git switch main</h3></div><div class="say"><p>Back to <code>main</code>. <code>power.py</code> disappears from VS Code's Explorer: it lives on the feature branch.</p></div><div class="code bash"><div class="code-head"><span>🍎 Mac · 🪟 Windows · same on both · type in VS Code&#x27;s terminal</span><button class="copy" type="button">Copy</button></div><pre><code>git switch main</code></pre></div><div class="code out"><div class="code-head"><span>What you&#x27;ll see (your IDs, dates and paths will differ)</span></div><pre><code>Switched to branch &#x27;main&#x27;</code></pre></div><div class="extra check"><div class="extra-title">🔎 Optional check</div><div class="os-grid"><div class="code bash"><div class="code-head"><span>🍎 Mac (Terminal / zsh)</span><button class="copy" type="button">Copy</button></div><pre><code>ls</code></pre></div><div class="code bash"><div class="code-head"><span>🪟 Windows (PowerShell)</span><button class="copy" type="button">Copy</button></div><pre><code>dir</code></pre></div></div><div class="os-grid"><div class="code out"><div class="code-head"><span>What you&#x27;ll see on 🍎 Mac</span></div><pre><code>calc.py
+main.py
+test_calc.py
+utils.py</code></pre></div><div class="code out"><div class="code-head"><span>What you&#x27;ll see on 🪟 Windows</span></div><pre><code>
+    Directory: C:\Users\you\my-calc
+
+Mode                 LastWriteTime         Length Name
+----                 -------------         ------ ----
+-a----          10/10/2026  10:00 AM            166 calc.py
+-a----          10/10/2026  10:00 AM             95 main.py
+-a----          10/10/2026  10:00 AM             99 test_calc.py
+-a----          10/10/2026  10:00 AM            112 utils.py</code></pre></div></div></div></section>
+<section class="card" id="s58"><div class="card-head"><span class="badge">58</span><h3>Add a file in VS Code: stats.py</h3></div><div class="say"><p>A new file on <code>main</code>. Now both branches have something the other doesn't.</p></div><div class="ide"><div class="ide-title">🧑‍💻 In VS Code</div><ol><li>In VS Code's <strong>Explorer</strong> (left sidebar), hover over the <strong>MY-CALC</strong> heading and click the <strong>New File</strong> icon (📄+). Type <code>stats.py</code> and press <kbd>Enter</kbd>.</li><li>Paste the code below into the empty editor.</li><li>Save: <kbd>Cmd</kbd>+<kbd>S</kbd> (Mac) or <kbd>Ctrl</kbd>+<kbd>S</kbd> (Windows).</li></ol></div><div class="code python"><div class="code-head"><span>stats.py  ·  paste this into VS Code, then save</span><button class="copy" type="button">Copy</button></div><pre><code># stats.py - averages (made on main)
+
+def mean(numbers):
+    return sum(numbers) / len(numbers)
+
+
+print(&quot;mean of 2, 4, 9 =&quot;, mean([2, 4, 9]))</code></pre></div></section>
+<section class="card" id="s59"><div class="card-head"><span class="badge">59</span><h3>List the files in the directory</h3></div><div class="say"><p><code>stats.py</code> is here, <code>power.py</code> is not.</p></div><div class="os-grid"><div class="code bash"><div class="code-head"><span>🍎 Mac (Terminal / zsh)</span><button class="copy" type="button">Copy</button></div><pre><code>ls</code></pre></div><div class="code bash"><div class="code-head"><span>🪟 Windows (PowerShell)</span><button class="copy" type="button">Copy</button></div><pre><code>dir</code></pre></div></div><div class="os-grid"><div class="code out"><div class="code-head"><span>What you&#x27;ll see on 🍎 Mac</span></div><pre><code>calc.py
+main.py
+stats.py
+test_calc.py
+utils.py</code></pre></div><div class="code out"><div class="code-head"><span>What you&#x27;ll see on 🪟 Windows</span></div><pre><code>
+    Directory: C:\Users\you\my-calc
+
+Mode                 LastWriteTime         Length Name
+----                 -------------         ------ ----
+-a----          10/10/2026  10:00 AM            166 calc.py
+-a----          10/10/2026  10:00 AM             95 main.py
+-a----          10/10/2026  10:00 AM            142 stats.py
+-a----          10/10/2026  10:00 AM             99 test_calc.py
+-a----          10/10/2026  10:00 AM            112 utils.py</code></pre></div></div></section>
+<section class="card" id="s60"><div class="card-head"><span class="badge">60</span><h3>git status</h3></div><div class="say"><p>Untracked <code>stats.py</code>, on branch main.</p></div><div class="code bash"><div class="code-head"><span>🍎 Mac · 🪟 Windows · same on both · type in VS Code&#x27;s terminal</span><button class="copy" type="button">Copy</button></div><pre><code>git status</code></pre></div><div class="code out"><div class="code-head"><span>What you&#x27;ll see (your IDs, dates and paths will differ)</span></div><pre><code>On branch main
+Untracked files:
+  (use &quot;git add &lt;file&gt;...&quot; to include in what will be committed)
+	stats.py
+
+nothing added to commit but untracked files present (use &quot;git add&quot; to track)</code></pre></div></section>
+<section class="card" id="s61"><div class="card-head"><span class="badge">61</span><h3>git add stats.py</h3></div><div class="say"><p>Stage it.</p></div><div class="code bash"><div class="code-head"><span>🍎 Mac · 🪟 Windows · same on both · type in VS Code&#x27;s terminal</span><button class="copy" type="button">Copy</button></div><pre><code>git add stats.py</code></pre></div><div class="silent">No output: in the terminal, silence usually means it worked.</div></section>
+<section class="card" id="s62"><div class="card-head"><span class="badge">62</span><h3>git commit -m</h3></div><div class="say"><p>Commit on main.</p></div><div class="code bash"><div class="code-head"><span>🍎 Mac · 🪟 Windows · same on both · type in VS Code&#x27;s terminal</span><button class="copy" type="button">Copy</button></div><pre><code>git commit -m &quot;Add mean()&quot;</code></pre></div><div class="code out"><div class="code-head"><span>What you&#x27;ll see (your IDs, dates and paths will differ)</span></div><pre><code>[main 11ff971] Add mean()
+ 1 file changed, 7 insertions(+)
+ create mode 100644 stats.py</code></pre></div></section>
+<section class="card" id="s63"><div class="card-head"><span class="badge">63</span><h3>git merge feature-power</h3></div><div class="say"><p>On <code>main</code>, this means <em>bring feature-power's work into main</em>. Both branches changed, so Git makes a <strong>merge commit</strong>. An editor opens for the message: close the VS Code tab, or Esc <code>:wq</code> Enter in Vim. Afterwards <code>power.py</code> and <code>stats.py</code> are both here.</p></div><div class="code bash"><div class="code-head"><span>🍎 Mac · 🪟 Windows · same on both · type in VS Code&#x27;s terminal</span><button class="copy" type="button">Copy</button></div><pre><code>git merge feature-power</code></pre></div><div class="code out"><div class="code-head"><span>What you&#x27;ll see (your IDs, dates and paths will differ)</span></div><pre><code>Merge made by the &#x27;ort&#x27; strategy.
+ power.py | 7 +++++++
+ 1 file changed, 7 insertions(+)
+ create mode 100644 power.py</code></pre></div><div class="extra check"><div class="extra-title">🔎 Optional check</div><div class="os-grid"><div class="code bash"><div class="code-head"><span>🍎 Mac (Terminal / zsh)</span><button class="copy" type="button">Copy</button></div><pre><code>ls
+git log --oneline --graph --all</code></pre></div><div class="code bash"><div class="code-head"><span>🪟 Windows (PowerShell)</span><button class="copy" type="button">Copy</button></div><pre><code>dir
+git log --oneline --graph --all</code></pre></div></div><div class="os-grid"><div class="code out"><div class="code-head"><span>What you&#x27;ll see on 🍎 Mac</span></div><pre><code>$ ls
+calc.py
+main.py
+power.py
+stats.py
+test_calc.py
+utils.py
+
+$ git log --oneline --graph --all
+*   3f26015 (HEAD -&gt; main) Merge branch &#x27;feature-power&#x27;
+|\  
+| * 8208fda (feature-power) Add power()
+* | 11ff971 Add mean()
+|/  
+* db1b753 Bring utils back
+* 317c6fe Revert &quot;Add utils module&quot;
+* 2d41aad Add test and main
+* 806ecf3 Add utils module
+* 54c0557 Add subtract()
+* a015464 Add calculator with add()</code></pre></div><div class="code out"><div class="code-head"><span>What you&#x27;ll see on 🪟 Windows</span></div><pre><code>PS&gt; dir
+
+    Directory: C:\Users\you\my-calc
+
+Mode                 LastWriteTime         Length Name
+----                 -------------         ------ ----
+-a----          10/10/2026  10:00 AM            166 calc.py
+-a----          10/10/2026  10:00 AM             95 main.py
+-a----          10/10/2026  10:00 AM            120 power.py
+-a----          10/10/2026  10:00 AM            142 stats.py
+-a----          10/10/2026  10:00 AM             99 test_calc.py
+-a----          10/10/2026  10:00 AM            112 utils.py
+
+PS&gt; git log --oneline --graph --all
+*   3f26015 (HEAD -&gt; main) Merge branch &#x27;feature-power&#x27;
+|\  
+| * 8208fda (feature-power) Add power()
+* | 11ff971 Add mean()
+|/  
+* db1b753 Bring utils back
+* 317c6fe Revert &quot;Add utils module&quot;
+* 2d41aad Add test and main
+* 806ecf3 Add utils module
+* 54c0557 Add subtract()
+* a015464 Add calculator with add()</code></pre></div></div></div><details class="vars" open><summary>Variations</summary><table><tr><td><button class="chip" type="button" title="Click to copy">git merge --no-edit feature-power</button></td><td>skip the editor</td></tr><tr><td><button class="chip" type="button" title="Click to copy">git merge --no-ff feature-power</button></td><td>always make a merge commit</td></tr><tr><td><button class="chip" type="button" title="Click to copy">git merge --squash feature-power</button></td><td>squash into staged changes, commit yourself</td></tr><tr><td><button class="chip" type="button" title="Click to copy">git merge --abort</button></td><td>cancel a conflicted merge</td></tr></table></details></section>
+<section class="card" id="s64"><div class="card-head"><span class="badge">64</span><h3>Add a file in VS Code: convert.py</h3></div><div class="say"><p>Another new file on main.</p></div><div class="ide"><div class="ide-title">🧑‍💻 In VS Code</div><ol><li>In VS Code's <strong>Explorer</strong> (left sidebar), hover over the <strong>MY-CALC</strong> heading and click the <strong>New File</strong> icon (📄+). Type <code>convert.py</code> and press <kbd>Enter</kbd>.</li><li>Paste the code below into the empty editor.</li><li>Save: <kbd>Cmd</kbd>+<kbd>S</kbd> (Mac) or <kbd>Ctrl</kbd>+<kbd>S</kbd> (Windows).</li></ol></div><div class="code python"><div class="code-head"><span>convert.py  ·  paste this into VS Code, then save</span><button class="copy" type="button">Copy</button></div><pre><code># convert.py - unit conversion
+
+def km_to_miles(km):
+    return km * 0.621371
+
+
+print(&quot;10 km =&quot;, km_to_miles(10), &quot;miles&quot;)</code></pre></div></section>
+<section class="card" id="s65"><div class="card-head"><span class="badge">65</span><h3>List the files in the directory</h3></div><div class="say"><p><code>convert.py</code> joined the others.</p></div><div class="os-grid"><div class="code bash"><div class="code-head"><span>🍎 Mac (Terminal / zsh)</span><button class="copy" type="button">Copy</button></div><pre><code>ls</code></pre></div><div class="code bash"><div class="code-head"><span>🪟 Windows (PowerShell)</span><button class="copy" type="button">Copy</button></div><pre><code>dir</code></pre></div></div><div class="os-grid"><div class="code out"><div class="code-head"><span>What you&#x27;ll see on 🍎 Mac</span></div><pre><code>calc.py
+convert.py
+main.py
+power.py
+stats.py
+test_calc.py
+utils.py</code></pre></div><div class="code out"><div class="code-head"><span>What you&#x27;ll see on 🪟 Windows</span></div><pre><code>
+    Directory: C:\Users\you\my-calc
+
+Mode                 LastWriteTime         Length Name
+----                 -------------         ------ ----
+-a----          10/10/2026  10:00 AM            166 calc.py
+-a----          10/10/2026  10:00 AM            123 convert.py
+-a----          10/10/2026  10:00 AM             95 main.py
+-a----          10/10/2026  10:00 AM            120 power.py
+-a----          10/10/2026  10:00 AM            142 stats.py
+-a----          10/10/2026  10:00 AM             99 test_calc.py
+-a----          10/10/2026  10:00 AM            112 utils.py</code></pre></div></div></section>
+<section class="card" id="s66"><div class="card-head"><span class="badge">66</span><h3>git status</h3></div><div class="say"><p>Untracked <code>convert.py</code>.</p></div><div class="code bash"><div class="code-head"><span>🍎 Mac · 🪟 Windows · same on both · type in VS Code&#x27;s terminal</span><button class="copy" type="button">Copy</button></div><pre><code>git status</code></pre></div><div class="code out"><div class="code-head"><span>What you&#x27;ll see (your IDs, dates and paths will differ)</span></div><pre><code>On branch main
+Untracked files:
+  (use &quot;git add &lt;file&gt;...&quot; to include in what will be committed)
+	convert.py
+
+nothing added to commit but untracked files present (use &quot;git add&quot; to track)</code></pre></div></section>
+<section class="card" id="s67"><div class="card-head"><span class="badge">67</span><h3>git add convert.py</h3></div><div class="say"><p>Stage it (don't commit yet).</p></div><div class="code bash"><div class="code-head"><span>🍎 Mac · 🪟 Windows · same on both · type in VS Code&#x27;s terminal</span><button class="copy" type="button">Copy</button></div><pre><code>git add convert.py</code></pre></div><div class="silent">No output: in the terminal, silence usually means it worked.</div></section>
+<section class="card" id="s68"><div class="card-head"><span class="badge">68</span><h3>git merge feature-power</h3></div><div class="say"><p>The branch has nothing new, so: <em>Already up to date</em>. Merging never touches your staged <code>convert.py</code>.</p></div><div class="code bash"><div class="code-head"><span>🍎 Mac · 🪟 Windows · same on both · type in VS Code&#x27;s terminal</span><button class="copy" type="button">Copy</button></div><pre><code>git merge feature-power</code></pre></div><div class="code out"><div class="code-head"><span>What you&#x27;ll see (your IDs, dates and paths will differ)</span></div><pre><code>Already up to date.</code></pre></div><div class="extra tidy"><div class="extra-title">🧹 Tidy-up before the next step</div><p><code>convert.py</code> is still staged. Staged changes would travel with you to the other branch and block the rebase, so commit them now. (Good habit: commit before merging.)</p><div class="code bash"><div class="code-head"><span>🍎 Mac · 🪟 Windows · same on both · type in VS Code&#x27;s terminal</span><button class="copy" type="button">Copy</button></div><pre><code>git commit -m &quot;Add km_to_miles()&quot;</code></pre></div><div class="code out"><div class="code-head"><span>What you&#x27;ll see (your IDs, dates and paths will differ)</span></div><pre><code>[main 1415aad] Add km_to_miles()
+ 1 file changed, 7 insertions(+)
+ create mode 100644 convert.py</code></pre></div></div></section>
+<h2 class="phase-title">Part 11 · git rebase</h2>
+<section class="card" id="s69"><div class="card-head"><span class="badge">69</span><h3>Add a file in VS Code: geometry.py</h3></div><div class="say"><p>One more file on main. Leave it <strong>untracked</strong> (no <code>git add</code>) to see what happens when you switch branches.</p></div><div class="ide"><div class="ide-title">🧑‍💻 In VS Code</div><ol><li>In VS Code's <strong>Explorer</strong> (left sidebar), hover over the <strong>MY-CALC</strong> heading and click the <strong>New File</strong> icon (📄+). Type <code>geometry.py</code> and press <kbd>Enter</kbd>.</li><li>Paste the code below into the empty editor.</li><li>Save: <kbd>Cmd</kbd>+<kbd>S</kbd> (Mac) or <kbd>Ctrl</kbd>+<kbd>S</kbd> (Windows).</li></ol></div><div class="code python"><div class="code-head"><span>geometry.py  ·  paste this into VS Code, then save</span><button class="copy" type="button">Copy</button></div><pre><code># geometry.py - shapes
+
+def circle_area(r):
+    return 3.14159 * r * r
+
+
+print(&quot;circle area (r=2) =&quot;, circle_area(2))</code></pre></div></section>
+<section class="card" id="s70"><div class="card-head"><span class="badge">70</span><h3>List the files in the directory</h3></div><div class="say"><p><code>geometry.py</code> is here, untracked.</p></div><div class="os-grid"><div class="code bash"><div class="code-head"><span>🍎 Mac (Terminal / zsh)</span><button class="copy" type="button">Copy</button></div><pre><code>ls</code></pre></div><div class="code bash"><div class="code-head"><span>🪟 Windows (PowerShell)</span><button class="copy" type="button">Copy</button></div><pre><code>dir</code></pre></div></div><div class="os-grid"><div class="code out"><div class="code-head"><span>What you&#x27;ll see on 🍎 Mac</span></div><pre><code>calc.py
+convert.py
+geometry.py
+main.py
+power.py
+stats.py
+test_calc.py
+utils.py</code></pre></div><div class="code out"><div class="code-head"><span>What you&#x27;ll see on 🪟 Windows</span></div><pre><code>
+    Directory: C:\Users\you\my-calc
+
+Mode                 LastWriteTime         Length Name
+----                 -------------         ------ ----
+-a----          10/10/2026  10:00 AM            166 calc.py
+-a----          10/10/2026  10:00 AM            123 convert.py
+-a----          10/10/2026  10:00 AM            118 geometry.py
+-a----          10/10/2026  10:00 AM             95 main.py
+-a----          10/10/2026  10:00 AM            120 power.py
+-a----          10/10/2026  10:00 AM            142 stats.py
+-a----          10/10/2026  10:00 AM             99 test_calc.py
+-a----          10/10/2026  10:00 AM            112 utils.py</code></pre></div></div></section>
+<section class="card" id="s71"><div class="card-head"><span class="badge">71</span><h3>git switch feature-power</h3></div><div class="say"><p><code>geometry.py</code> comes along (untracked files don't belong to any branch). <code>stats.py</code> and <code>convert.py</code> disappear: they're committed only on <code>main</code>.</p></div><div class="code bash"><div class="code-head"><span>🍎 Mac · 🪟 Windows · same on both · type in VS Code&#x27;s terminal</span><button class="copy" type="button">Copy</button></div><pre><code>git switch feature-power</code></pre></div><div class="code out"><div class="code-head"><span>What you&#x27;ll see (your IDs, dates and paths will differ)</span></div><pre><code>Switched to branch &#x27;feature-power&#x27;</code></pre></div><div class="extra check"><div class="extra-title">🔎 Optional check</div><div class="os-grid"><div class="code bash"><div class="code-head"><span>🍎 Mac (Terminal / zsh)</span><button class="copy" type="button">Copy</button></div><pre><code>ls</code></pre></div><div class="code bash"><div class="code-head"><span>🪟 Windows (PowerShell)</span><button class="copy" type="button">Copy</button></div><pre><code>dir</code></pre></div></div><div class="os-grid"><div class="code out"><div class="code-head"><span>What you&#x27;ll see on 🍎 Mac</span></div><pre><code>calc.py
+geometry.py
+main.py
+power.py
+test_calc.py
+utils.py</code></pre></div><div class="code out"><div class="code-head"><span>What you&#x27;ll see on 🪟 Windows</span></div><pre><code>
+    Directory: C:\Users\you\my-calc
+
+Mode                 LastWriteTime         Length Name
+----                 -------------         ------ ----
+-a----          10/10/2026  10:00 AM            166 calc.py
+-a----          10/10/2026  10:00 AM            118 geometry.py
+-a----          10/10/2026  10:00 AM             95 main.py
+-a----          10/10/2026  10:00 AM            120 power.py
+-a----          10/10/2026  10:00 AM             99 test_calc.py
+-a----          10/10/2026  10:00 AM            112 utils.py</code></pre></div></div></div></section>
+<section class="card" id="s72"><div class="card-head"><span class="badge">72</span><h3>git rebase main</h3></div><div class="say"><p>Replays the feature branch's own commits on top of the latest <code>main</code>. Its only commit is already in <code>main</code> (merged earlier), so Git simply moves the branch up to <code>main</code>. The Bonus shows a rebase that really replays a commit.</p></div><div class="code bash"><div class="code-head"><span>🍎 Mac · 🪟 Windows · same on both · type in VS Code&#x27;s terminal</span><button class="copy" type="button">Copy</button></div><pre><code>git rebase main</code></pre></div><div class="code out"><div class="code-head"><span>What you&#x27;ll see (your IDs, dates and paths will differ)</span></div><pre><code>Successfully rebased and updated refs/heads/feature-power.</code></pre></div><div class="extra check"><div class="extra-title">🔎 Optional check</div><div class="os-grid"><div class="code bash"><div class="code-head"><span>🍎 Mac (Terminal / zsh)</span><button class="copy" type="button">Copy</button></div><pre><code>ls
+git log --oneline --graph --all</code></pre></div><div class="code bash"><div class="code-head"><span>🪟 Windows (PowerShell)</span><button class="copy" type="button">Copy</button></div><pre><code>dir
+git log --oneline --graph --all</code></pre></div></div><div class="os-grid"><div class="code out"><div class="code-head"><span>What you&#x27;ll see on 🍎 Mac</span></div><pre><code>$ ls
+calc.py
+convert.py
+geometry.py
+main.py
+power.py
+stats.py
+test_calc.py
+utils.py
+
+$ git log --oneline --graph --all
+* 1415aad (HEAD -&gt; feature-power, main) Add km_to_miles()
+*   3f26015 Merge branch &#x27;feature-power&#x27;
+|\  
+| * 8208fda Add power()
+* | 11ff971 Add mean()
+|/  
+* db1b753 Bring utils back
+* 317c6fe Revert &quot;Add utils module&quot;
+* 2d41aad Add test and main
+* 806ecf3 Add utils module
+* 54c0557 Add subtract()
+* a015464 Add calculator with add()</code></pre></div><div class="code out"><div class="code-head"><span>What you&#x27;ll see on 🪟 Windows</span></div><pre><code>PS&gt; dir
+
+    Directory: C:\Users\you\my-calc
+
+Mode                 LastWriteTime         Length Name
+----                 -------------         ------ ----
+-a----          10/10/2026  10:00 AM            166 calc.py
+-a----          10/10/2026  10:00 AM            123 convert.py
+-a----          10/10/2026  10:00 AM            118 geometry.py
+-a----          10/10/2026  10:00 AM             95 main.py
+-a----          10/10/2026  10:00 AM            120 power.py
+-a----          10/10/2026  10:00 AM            142 stats.py
+-a----          10/10/2026  10:00 AM             99 test_calc.py
+-a----          10/10/2026  10:00 AM            112 utils.py
+
+PS&gt; git log --oneline --graph --all
+* 1415aad (HEAD -&gt; feature-power, main) Add km_to_miles()
+*   3f26015 Merge branch &#x27;feature-power&#x27;
+|\  
+| * 8208fda Add power()
+* | 11ff971 Add mean()
+|/  
+* db1b753 Bring utils back
+* 317c6fe Revert &quot;Add utils module&quot;
+* 2d41aad Add test and main
+* 806ecf3 Add utils module
+* 54c0557 Add subtract()
+* a015464 Add calculator with add()</code></pre></div></div></div><div class="warn">⚠️ Golden rule: never rebase commits you've already shared (pushed). Rebase rewrites commit IDs.</div><details class="vars" open><summary>Variations</summary><table><tr><td><button class="chip" type="button" title="Click to copy">git rebase --continue</button></td><td>after fixing a conflict and git add</td></tr><tr><td><button class="chip" type="button" title="Click to copy">git rebase --abort</button></td><td>cancel the rebase</td></tr><tr><td><button class="chip" type="button" title="Click to copy">git pull --rebase</button></td><td>(with GitHub) fetch, then rebase on top</td></tr><tr><td><button class="chip" type="button" title="Click to copy">git rebase -i HEAD~3</button></td><td>interactive: reorder/squash (advanced)</td></tr></table></details></section>
+<h2 class="phase-title">Bonus (optional)</h2>
+<section class="card" id="s73"><div class="card-head"><span class="badge">★</span><h3>Bonus: a rebase that replays a commit</h3></div><div class="say"><p>Make the branches diverge, then rebase: commit <code>cube.py</code> on <code>feature-power</code>, commit <code>geometry.py</code> on <code>main</code>, rebase the feature branch onto main, and merge. The result is one straight line: <em>Add cube()</em> is copied on top of <em>Add circle_area()</em> with a new ID.</p></div><div class="ide"><div class="ide-title">🧑‍💻 In VS Code</div><ol><li>You're on <code>feature-power</code>. Create <code>cube.py</code> in VS Code with the code below and save.</li></ol></div><div class="code python"><div class="code-head"><span>cube.py  ·  paste this into VS Code, then save</span><button class="copy" type="button">Copy</button></div><pre><code># cube.py - cubes (bonus, on the feature branch)
+
+def cube(x):
+    return x ** 3
+
+
+print(&quot;3 cubed =&quot;, cube(3))</code></pre></div><div class="code bash"><div class="code-head"><span>🍎 Mac · 🪟 Windows · same on both · type in VS Code&#x27;s terminal</span><button class="copy" type="button">Copy</button></div><pre><code>git add cube.py
+git commit -m &quot;Add cube()&quot;
+git switch main
+git add geometry.py
+git commit -m &quot;Add circle_area()&quot;
+git switch feature-power
+git rebase main
+git switch main
+git merge feature-power
+git log --oneline --graph --all</code></pre></div><div class="code out"><div class="code-head"><span>What you&#x27;ll see (your IDs, dates and paths will differ)</span></div><pre><code>$ git add cube.py
+
+
+$ git commit -m &quot;Add cube()&quot;
+[feature-power 650dd8c] Add cube()
+ 1 file changed, 7 insertions(+)
+ create mode 100644 cube.py
+
+$ git switch main
+Switched to branch &#x27;main&#x27;
+
+$ git add geometry.py
+
+
+$ git commit -m &quot;Add circle_area()&quot;
+[main a5bf5bc] Add circle_area()
+ 1 file changed, 7 insertions(+)
+ create mode 100644 geometry.py
+
+$ git switch feature-power
+Switched to branch &#x27;feature-power&#x27;
+
+$ git rebase main
+Rebasing (1/1)
+Successfully rebased and updated refs/heads/feature-power.
+
+$ git switch main
+Switched to branch &#x27;main&#x27;
+
+$ git merge feature-power
+Updating a5bf5bc..f78076f
+Fast-forward
+ cube.py | 7 +++++++
+ 1 file changed, 7 insertions(+)
+ create mode 100644 cube.py
+
+$ git log --oneline --graph --all
+* f78076f (HEAD -&gt; main, feature-power) Add cube()
+* a5bf5bc Add circle_area()
+* 1415aad Add km_to_miles()
+*   3f26015 Merge branch &#x27;feature-power&#x27;
+|\  
+| * 8208fda Add power()
+* | 11ff971 Add mean()
+|/  
+* db1b753 Bring utils back
+* 317c6fe Revert &quot;Add utils module&quot;
+* 2d41aad Add test and main
+* 806ecf3 Add utils module
+* 54c0557 Add subtract()
+* a015464 Add calculator with add()</code></pre></div></section>
+  <footer>Generated from a real run of every command above (Git 2.50). Outskill AI Fellowship · by Growth School</footer>
+</main>
+</div>
+<script>
+function flash(el, label) {
+  el.classList.add("done"); const old = el.textContent; if (label) el.textContent = label;
+  setTimeout(() => { el.classList.remove("done"); if (label) el.textContent = old; }, 1200);
+}
+function copyText(text, el, label) {
+  const done = () => flash(el, label);
+  if (navigator.clipboard && window.isSecureContext !== false) {
+    navigator.clipboard.writeText(text).then(done, () => fallback(text, done));
+  } else { fallback(text, done); }
+}
+function fallback(text, done) {
+  const ta = document.createElement("textarea"); ta.value = text; ta.style.position = "fixed"; ta.style.opacity = "0";
+  document.body.appendChild(ta); ta.select(); try { document.execCommand("copy"); } catch (e) {} ta.remove(); done();
+}
+document.querySelectorAll(".copy").forEach(b => b.addEventListener("click", () => copyText(b.closest(".code").querySelector("code").innerText, b, "Copied!")));
+document.querySelectorAll(".chip").forEach(c => c.addEventListener("click", () => copyText(c.textContent, c)));
+const links = [...document.querySelectorAll("nav a")];
+const obs = new IntersectionObserver(entries => {
+  entries.forEach(en => { if (en.isIntersecting) { links.forEach(a => a.classList.toggle("active", a.getAttribute("href") === "#" + en.target.id)); } });
+}, { rootMargin: "-10% 0px -80% 0px" });
+document.querySelectorAll(".card").forEach(c => obs.observe(c));
+</script>
+</body>
+</html>

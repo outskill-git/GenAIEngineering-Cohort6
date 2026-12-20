@@ -1,0 +1,543 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>GitHub, Command by Command | Outskill AI Fellowship</title>
+<style>
+:root{--bg:#f4f8f6;--card:#fff;--text:#0e1f1c;--dim:#536b64;--border:#d9ece3;--accent:#1f8756;--accent2:#33c375;--dark:#002726;
+--code:#002726;--code-fg:#e6f5ee;--out:#0b1513;--out-fg:#cfe3da;--note:#eaf7f0;--warn:#fff8e6;--warn-b:#e0a800;}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:15.5px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+code{font-family:Menlo,Consolas,monospace;font-size:.92em}
+p code,li code,td code,.note code,.warn code{background:#e2f5ea;border-radius:4px;padding:1px 5px}
+.layout{display:grid;grid-template-columns:290px minmax(0,1fr);min-height:100vh}
+nav{position:sticky;top:0;height:100vh;overflow-y:auto;background:var(--dark);color:#bfe0d3;padding:20px 14px}
+nav .brand{font-weight:800;color:#fff;font-size:17px;margin:0 6px 2px}
+nav .sub{font-size:12px;color:#5f8a7d;margin:0 6px 14px}
+nav ol{list-style:none;margin:0;padding:0}
+nav li.phase{font-size:11.5px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--accent2);margin:14px 6px 4px}
+nav a{display:flex;gap:8px;color:#bfe0d3;text-decoration:none;font-size:13px;padding:3px 6px;border-radius:6px}
+nav a:hover,nav a.active{background:#0c3b35;color:#fff}
+nav .num{min-width:22px;color:#5f8a7d;font-variant-numeric:tabular-nums}
+main{padding:34px 40px 80px;max-width:1000px}
+h1{margin:0 0 6px;font-size:32px;color:var(--dark)}
+.lede{color:var(--dim);margin:0 0 18px;font-size:16.5px}
+.intro{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:18px 22px;margin-bottom:22px}
+.intro h4{margin:0 0 6px;color:var(--dark)}
+.intro ul{margin:6px 0;padding-left:20px}
+.phase-title{margin:38px 0 12px;font-size:21px;color:var(--accent);border-bottom:2px solid var(--border);padding-bottom:6px}
+.card{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:18px 22px;margin:14px 0;scroll-margin-top:16px}
+.card-head{display:flex;align-items:center;gap:12px}
+.card h3{margin:0;font-size:18px;color:var(--dark)}
+.badge{flex:none;width:30px;height:30px;border-radius:50%;background:var(--dark);color:#fff;font-weight:800;font-size:13px;display:flex;align-items:center;justify-content:center}
+.say p{margin:8px 0}
+.code{border-radius:10px;overflow:hidden;margin:12px 0;border:1px solid #114741}
+.code-head{display:flex;justify-content:space-between;align-items:center;background:#001918;color:#8fb5a8;font:12px Menlo,Consolas,monospace;padding:6px 12px}
+.code pre{margin:0;padding:12px 14px;background:var(--code);color:var(--code-fg);overflow-x:auto;font:13px/1.55 Menlo,Consolas,monospace;white-space:pre}
+.code.python pre{color:#f3f0c8}
+.code.out{border-color:#24332f}
+.code.out .code-head{background:#08100e}
+.code.out pre{background:var(--out);color:var(--out-fg)}
+.copy{background:#0c3b35;color:#cfe3da;border:1px solid #1d5c52;border-radius:6px;font:600 12px system-ui;padding:3px 10px;cursor:pointer}
+.copy.done{background:var(--accent2);color:#002726}
+.silent{font-size:13.5px;color:var(--dim);font-style:italic;margin:6px 0}
+.note{background:var(--note);border-left:3px solid var(--accent2);border-radius:0 8px 8px 0;padding:10px 14px;margin:10px 0;font-size:14.5px}
+.warn{background:var(--warn);border-left:3px solid var(--warn-b);border-radius:0 8px 8px 0;padding:10px 14px;margin:10px 0;font-size:14.5px}
+details.vars{margin-top:10px}
+details.vars summary{cursor:pointer;font-weight:700;color:var(--accent);font-size:14px}
+details.vars table{width:100%;border-collapse:collapse;margin-top:6px;font-size:14px}
+details.vars td{padding:6px 8px;border-top:1px solid var(--border);vertical-align:top}
+details.vars td:first-child{width:46%}
+.chip{font:12.5px Menlo,Consolas,monospace;background:#f2f9f6;border:1px solid var(--border);border-radius:6px;padding:3px 8px;cursor:pointer;color:var(--dark);text-align:left;word-break:break-all}
+.chip:hover{border-color:var(--accent2)}
+.chip.done{background:var(--accent2)}
+footer{color:var(--dim);font-size:13px;margin-top:40px}
+.ide{background:#eef4ff;border:1px solid #c9d8f5;border-radius:10px;padding:10px 16px;margin:12px 0}
+.web{background:#f6f8fa;border:1px solid #d0d7de;border-radius:10px;padding:10px 16px;margin:12px 0}
+.ide-title,.web-title,.extra-title{font-weight:800;font-size:12.5px;letter-spacing:.05em;text-transform:uppercase}
+.ide-title{color:#2f4f9a}.web-title{color:#24292f}
+.ide ol,.web ol,.extra ol{margin:6px 0 2px;padding-left:22px}.ide li,.web li{margin:4px 0}
+.extra{border-radius:10px;padding:10px 16px;margin:12px 0}.extra p{margin:6px 0}
+.extra.check{background:#f6f8fa;border:1px dashed #b9c4cc}.extra.check .extra-title{color:#57606a}
+.extra.tidy{background:#fff8e6;border:1px solid #e0a800}.extra.tidy .extra-title{color:#8a6100}
+.os-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}.os-grid .code{margin:12px 0}
+.checkpoint{background:#eaf7f0;border:2px solid #33c375;border-radius:10px;padding:10px 14px;margin:12px 0;font-size:14.5px}
+.cp-title{font-weight:800;color:#1f8756;font-size:12px;letter-spacing:.06em;margin-bottom:2px}
+kbd{font:12px Menlo,Consolas,monospace;background:#fff;border:1px solid #c9d6d1;border-bottom-width:2px;border-radius:5px;padding:0 5px}
+@media (max-width:860px){.os-grid{grid-template-columns:1fr}}
+@media (max-width:860px){.layout{grid-template-columns:1fr}nav{position:static;height:auto;max-height:50vh}main{padding:20px 16px 60px}}
+</style>
+</head>
+<body>
+<div class="layout">
+<nav>
+  <div class="brand">Outskill</div>
+  <div class="sub">Week 2 · GitHub, command by command</div>
+  <ol>
+<li class="phase">Part 1 · Set up (once per computer)</li>
+<li><a href="#s1"><span class="num">1</span>Create a free GitHub account</a></li>
+<li><a href="#s2"><span class="num">2</span>Install the GitHub CLI (gh)</a></li>
+<li><a href="#s3"><span class="num">3</span>gh --version</a></li>
+<li><a href="#s4"><span class="num">4</span>gh auth login</a></li>
+<li><a href="#s5"><span class="num">5</span>gh auth status</a></li>
+<li><a href="#s6"><span class="num">6</span>Tell Git how to pull (one-time setting)</a></li>
+<li class="phase">Part 2 · Put my-calc on GitHub</li>
+<li><a href="#s7"><span class="num">7</span>Go to your my-calc project</a></li>
+<li><a href="#s8"><span class="num">8</span>git remote -v: no GitHub yet</a></li>
+<li><a href="#s9"><span class="num">9</span>Create the repo on GitHub: gh repo create</a></li>
+<li><a href="#s10"><span class="num">10</span>git remote -v: origin is set</a></li>
+<li><a href="#s11"><span class="num">11</span>git push -u origin main: upload your commits</a></li>
+<li><a href="#s12"><span class="num">12</span>See it on GitHub</a></li>
+<li><a href="#s13"><span class="num">13</span>git status: in sync with GitHub</a></li>
+<li class="phase">Part 3 · Push a change</li>
+<li><a href="#s14"><span class="num">14</span>Make a change in VS Code</a></li>
+<li><a href="#s15"><span class="num">15</span>git add and git commit</a></li>
+<li><a href="#s16"><span class="num">16</span>git status: ahead of GitHub</a></li>
+<li><a href="#s17"><span class="num">17</span>git push</a></li>
+<li><a href="#s18"><span class="num">18</span>git log --oneline: origin/main moved</a></li>
+<li class="phase">Part 4 · Get changes from GitHub</li>
+<li><a href="#s19"><span class="num">19</span>Add a README on github.com</a></li>
+<li><a href="#s20"><span class="num">20</span>git fetch: download, but don&#x27;t change anything yet</a></li>
+<li><a href="#s21"><span class="num">21</span>git status: behind GitHub</a></li>
+<li><a href="#s22"><span class="num">22</span>git log --oneline --all: see the new commit</a></li>
+<li><a href="#s23"><span class="num">23</span>git pull: bring it down</a></li>
+<li class="phase">Part 5 · Clone</li>
+<li><a href="#s24"><span class="num">24</span>Clone your repo into a second folder</a></li>
+<li><a href="#s25"><span class="num">25</span>Look inside the copy</a></li>
+<li><a href="#s26"><span class="num">26</span>Go back to my-calc</a></li>
+<li class="phase">Part 6 · A pull request, from the terminal</li>
+<li><a href="#s27"><span class="num">27</span>Start from the latest main</a></li>
+<li><a href="#s28"><span class="num">28</span>git switch -c add-divide: a branch for the change</a></li>
+<li><a href="#s29"><span class="num">29</span>Add divide() in VS Code</a></li>
+<li><a href="#s30"><span class="num">30</span>Commit on the branch</a></li>
+<li><a href="#s31"><span class="num">31</span>git push -u origin add-divide: push the branch</a></li>
+<li><a href="#s32"><span class="num">32</span>gh pr create --fill: open the pull request</a></li>
+<li><a href="#s33"><span class="num">33</span>gh pr list: see open PRs</a></li>
+<li><a href="#s34"><span class="num">34</span>gh pr view --web: look at it on GitHub</a></li>
+<li><a href="#s35"><span class="num">35</span>gh pr review: leave a review</a></li>
+<li><a href="#s36"><span class="num">36</span>gh pr merge: merge it into main</a></li>
+<li><a href="#s37"><span class="num">37</span>git pull: get the merged work</a></li>
+<li class="phase">Part 7 · When a push is rejected</li>
+<li><a href="#s38"><span class="num">38</span>Edit calc.py on github.com</a></li>
+<li><a href="#s39"><span class="num">39</span>Meanwhile, change a different file locally</a></li>
+<li><a href="#s40"><span class="num">40</span>git push: rejected!</a></li>
+<li><a href="#s41"><span class="num">41</span>git pull: combine both changes</a></li>
+<li><a href="#s42"><span class="num">42</span>git push: accepted now</a></li>
+<li class="phase">Part 8 · Forks (someone else&#x27;s project)</li>
+<li><a href="#s43"><span class="num">43</span>gh repo fork: copy someone else&#x27;s repo</a></li>
+<li><a href="#s44"><span class="num">44</span>Two remotes: origin and upstream</a></li>
+<li><a href="#s45"><span class="num">45</span>gh repo sync + git pull: keep your fork up to date</a></li>
+<li class="phase">Part 9 · Watch GitHub Actions</li>
+<li><a href="#s46"><span class="num">46</span>Add a workflow file in VS Code</a></li>
+<li><a href="#s47"><span class="num">47</span>Commit and push the workflow</a></li>
+<li><a href="#s48"><span class="num">48</span>gh run list: recent runs</a></li>
+<li><a href="#s49"><span class="num">49</span>gh run watch: follow a run live</a></li>
+<li class="phase">Part 10 · Secrets and variables</li>
+<li><a href="#s50"><span class="num">50</span>gh secret set: store a secret</a></li>
+<li><a href="#s51"><span class="num">51</span>gh secret list</a></li>
+<li><a href="#s52"><span class="num">52</span>gh variable set: store a setting that isn&#x27;t secret</a></li>
+<li><a href="#s53"><span class="num">53</span>gh secret delete: tidy up</a></li>
+  </ol>
+</nav>
+<main>
+  <h1>GitHub, Command by Command</h1>
+  <p class="lede">53 small steps, in order: put the <code>my-calc</code> project from <em>Git, Command by Command</em> on GitHub, then push, pull, clone, open and merge a pull request, fix a rejected push, fork, and use the GitHub CLI (<code>gh</code>) for Actions and secrets. Each step has a plain-English explanation, browser or VS Code instructions where needed, copyable commands, what you'll see, and variations.</p>
+  <div class="intro">
+    <h4>Before you start</h4>
+    <ul>
+      <li>Finish <strong>Git, Command by Command</strong> first: this page continues with the same <code>my-calc</code> folder.</li>
+      <li>Work in <strong>VS Code</strong>: edit files in its editor, type commands in its terminal (<strong>Terminal → New Terminal</strong>). Windows: PowerShell · Mac: zsh.</li>
+      <li><strong>Two tools, side by side:</strong> <code>git</code> works on your local history (add, commit, branch, push, pull); <code>gh</code>, the <strong>GitHub CLI</strong>, works on your GitHub account (repos, pull requests, Actions, secrets). Every <code>git</code> and <code>gh</code> command is the <strong>same on Mac and Windows</strong>.</li>
+      <li><strong>🌐 On github.com</strong> boxes are done in your browser; <strong>🧑‍💻 In VS Code</strong> boxes in the editor; everything else in the terminal.</li>
+      <li>Replace <code>your-username</code> with your GitHub username. Your commit IDs, dates and URLs will differ from the examples.</li>
+      <li>Stuck in a long list? Press <strong>q</strong>. Stuck in an editor (Vim)? Press <code>Esc</code>, type <code>:wq</code>, Enter.</li>
+    </ul>
+  </div>
+<h2 class="phase-title">Part 1 · Set up (once per computer)</h2>
+<section class="card" id="s1"><div class="card-head"><span class="badge">1</span><h3>Create a free GitHub account</h3></div><div class="say"><p>Everything on this page needs a GitHub account. Do this once, in your browser.</p></div><div class="web"><div class="web-title">🌐 On github.com</div><ol><li>Go to <strong>github.com</strong> → <strong>Sign up</strong>.</li><li>Enter your email, a password and a <strong>username</strong>. Pick it carefully: it appears in all your project links, e.g. <em>github.com/<strong>your-username</strong>/my-calc</em>.</li><li>Verify your email and choose the <strong>Free</strong> plan.</li><li>Use the <strong>same email</strong> as <code>git config user.email</code>, so your commits link to your profile.</li></ol></div><div class="checkpoint"><div class="cp-title">✅ CHECKPOINT</div>You can sign in at github.com and see your (empty) profile. Turn on two-factor authentication: <strong>Settings → Password and authentication</strong>.</div></section>
+<section class="card" id="s2"><div class="card-head"><span class="badge">2</span><h3>Install the GitHub CLI (gh)</h3></div><div class="say"><p>The GitHub CLI is a small free program from GitHub. Its command is <code>gh</code>, <strong>not</strong> <code>git</code>: Git looks after your history; <code>gh</code> talks to your GitHub account.</p><p>Install it in VS Code's terminal, then <strong>close and reopen the terminal</strong> so it's found.</p></div><div class="os-grid"><div class="code bash"><div class="code-head"><span>🍎 Mac (Terminal / zsh)</span><button class="copy" type="button">Copy</button></div><pre><code>brew install gh</code></pre></div><div class="code bash"><div class="code-head"><span>🪟 Windows (PowerShell)</span><button class="copy" type="button">Copy</button></div><pre><code>winget install --id GitHub.cli</code></pre></div></div><div class="os-grid"><div class="code out"><div class="code-head"><span>What you&#x27;ll see on 🍎 Mac</span></div><pre><code>==&gt; Downloading https://ghcr.io/v2/homebrew/core/gh/...
+==&gt; Pouring gh--2.x.x.arm64_sonoma.bottle.tar.gz
+🍺  /opt/homebrew/Cellar/gh/2.x.x: 220 files, 50MB</code></pre></div><div class="code out"><div class="code-head"><span>What you&#x27;ll see on 🪟 Windows</span></div><pre><code>Found GitHub CLI [GitHub.cli] Version 2.x.x
+This application is licensed to you by its owner.
+Downloading https://github.com/cli/cli/releases/download/v2.x.x/gh_2.x.x_windows_amd64.msi
+Successfully verified installer hash
+Starting package install...
+Successfully installed</code></pre></div></div><div class="note">💡 🍎 Mac needs <strong>Homebrew</strong> (brew.sh) for <code>brew</code>. 🪟 Windows uses <strong>winget</strong>, built into Windows 10/11. Either system: you can also download the installer from <strong>cli.github.com</strong> and double-click it.</div><details class="vars" open><summary>Variations</summary><table><tr><td><button class="chip" type="button" title="Click to copy">winget install --id GitHub.cli</button></td><td>🪟 Windows (PowerShell)</td></tr><tr><td><button class="chip" type="button" title="Click to copy">brew upgrade gh</button></td><td>🍎 Mac: update to the newest version</td></tr><tr><td><button class="chip" type="button" title="Click to copy">winget upgrade --id GitHub.cli</button></td><td>🪟 Windows: update to the newest version</td></tr></table></details></section>
+<section class="card" id="s3"><div class="card-head"><span class="badge">3</span><h3>gh --version</h3></div><div class="say"><p>Check the GitHub CLI is installed. <em>command not found</em> / <em>not recognized</em>? Close and reopen VS Code's terminal.</p></div><div class="code bash"><div class="code-head"><span>🍎 Mac · 🪟 Windows · same on both · type in VS Code&#x27;s terminal</span><button class="copy" type="button">Copy</button></div><pre><code>gh --version</code></pre></div><div class="code out"><div class="code-head"><span>What you&#x27;ll see (your IDs, dates and paths will differ)</span></div><pre><code>gh version 2.x.x (20xx-xx-xx)
+https://github.com/cli/cli/releases/tag/v2.x.x</code></pre></div></section>
+<section class="card" id="s4"><div class="card-head"><span class="badge">4</span><h3>gh auth login</h3></div><div class="say"><p>Log in once, so GitHub knows it's you when you push. Answer with the arrow keys and <kbd>Enter</kbd>:</p><p><strong>GitHub.com</strong> → <strong>HTTPS</strong> → <strong>Yes</strong> (authenticate Git) → <strong>Login with a web browser</strong>. Copy the one-time code, press <kbd>Enter</kbd>, paste the code on the page that opens (<em>github.com/login/device</em>), then click <strong>Continue</strong> → <strong>Authorize github</strong>.</p></div><div class="code bash"><div class="code-head"><span>🍎 Mac · 🪟 Windows · same on both · type in VS Code&#x27;s terminal</span><button class="copy" type="button">Copy</button></div><pre><code>gh auth login</code></pre></div><div class="code out"><div class="code-head"><span>What you&#x27;ll see (your IDs, dates and paths will differ)</span></div><pre><code>? Where do you use GitHub? GitHub.com
+? What is your preferred protocol for Git operations on this host? HTTPS
+? Authenticate Git with your GitHub credentials? Yes
+? How would you like to authenticate GitHub CLI? Login with a web browser
+
+! First copy your one-time code: 1A2B-3C4D
+Press Enter to open github.com in your browser...
+✓ Authentication complete.
+- gh config set -h github.com git_protocol https
+✓ Configured git protocol
+✓ Logged in as your-username</code></pre></div><div class="note">💡 Your GitHub <strong>password won't work</strong> for <code>git push</code> in the terminal. This login replaces it.</div></section>
+<section class="card" id="s5"><div class="card-head"><span class="badge">5</span><h3>gh auth status</h3></div><div class="say"><p>Check who you're logged in as. Run it any time you're unsure.</p></div><div class="code bash"><div class="code-head"><span>🍎 Mac · 🪟 Windows · same on both · type in VS Code&#x27;s terminal</span><button class="copy" type="button">Copy</button></div><pre><code>gh auth status</code></pre></div><div class="code out"><div class="code-head"><span>What you&#x27;ll see (your IDs, dates and paths will differ)</span></div><pre><code>github.com
+  ✓ Logged in to github.com account your-username (keyring)
+  - Active account: true
+  - Git operations protocol: https
+  - Token: gho_************************************</code></pre></div><div class="checkpoint"><div class="cp-title">✅ CHECKPOINT</div>It says <strong>Logged in to github.com account your-username</strong>.</div><details class="vars" open><summary>Variations</summary><table><tr><td><button class="chip" type="button" title="Click to copy">gh auth logout</button></td><td>log out (e.g. on a shared computer)</td></tr><tr><td><button class="chip" type="button" title="Click to copy">gh auth switch</button></td><td>switch between two GitHub accounts</td></tr><tr><td><button class="chip" type="button" title="Click to copy">gh auth setup-git</button></td><td>fix: git push still asks for a password</td></tr></table></details></section>
+<section class="card" id="s6"><div class="card-head"><span class="badge">6</span><h3>Tell Git how to pull (one-time setting)</h3></div><div class="say"><p>When both you and GitHub have new commits, <code>git pull</code> needs to know how to combine them. This setting says <em>“merge them”</em>, the beginner-friendly choice. Without it, Git stops with an error (Part 7 shows when that happens).</p></div><div class="code bash"><div class="code-head"><span>🍎 Mac · 🪟 Windows · same on both · type in VS Code&#x27;s terminal</span><button class="copy" type="button">Copy</button></div><pre><code>git config --global pull.rebase false</code></pre></div><div class="silent">No output: in the terminal, silence usually means it worked.</div><details class="vars" open><summary>Variations</summary><table><tr><td><button class="chip" type="button" title="Click to copy">git config --global pull.rebase true</button></td><td>rebase instead of merge (tidier history, for later)</td></tr><tr><td><button class="chip" type="button" title="Click to copy">git config --global --get pull.rebase</button></td><td>check the current setting</td></tr></table></details></section>
+<h2 class="phase-title">Part 2 · Put my-calc on GitHub</h2>
+<section class="card" id="s7"><div class="card-head"><span class="badge">7</span><h3>Go to your my-calc project</h3></div><div class="say"><p>We continue with the <code>my-calc</code> project from <em>Git, Command by Command</em>. Open it in VS Code and check it's clean and on <code>main</code>.</p></div><div class="code bash"><div class="code-head"><span>🍎 Mac · 🪟 Windows · same on both · type in VS Code&#x27;s terminal</span><button class="copy" type="button">Copy</button></div><pre><code>git switch main
+git status
+git log --oneline</code></pre></div><div class="code out"><div class="code-head"><span>What you&#x27;ll see (your IDs, dates and paths will differ)</span></div><pre><code>$ git switch main
+Already on &#x27;main&#x27;
+
+$ git status
+On branch main
+nothing to commit, working tree clean
+
+$ git log --oneline
+f78076f (HEAD -&gt; main, feature-power) Add cube()
+a5bf5bc Add circle_area()
+1415aad Add km_to_miles()
+3f26015 Merge branch &#x27;feature-power&#x27;
+11ff971 Add mean()
+8208fda Add power()
+db1b753 Bring utils back
+317c6fe Revert &quot;Add utils module&quot;
+2d41aad Add test and main
+806ecf3 Add utils module
+54c0557 Add subtract()
+a015464 Add calculator with add()</code></pre></div><div class="note">💡 Don't have it? Make any folder with a Python file, then <code>git init</code>, <code>git add .</code>, <code>git commit -m "First commit"</code>.</div></section>
+<section class="card" id="s8"><div class="card-head"><span class="badge">8</span><h3>git remote -v: no GitHub yet</h3></div><div class="say"><p>A <strong>remote</strong> is a copy of your repo somewhere else, usually GitHub. No output means this repo doesn't know about GitHub yet.</p></div><div class="code bash"><div class="code-head"><span>🍎 Mac · 🪟 Windows · same on both · type in VS Code&#x27;s terminal</span><button class="copy" type="button">Copy</button></div><pre><code>git remote -v</code></pre></div><div class="silent">No output: in the terminal, silence usually means it worked.</div></section>
+<section class="card" id="s9"><div class="card-head"><span class="badge">9</span><h3>Create the repo on GitHub: gh repo create</h3></div><div class="say"><p>One command creates an <strong>empty</strong> repository called <code>my-calc</code> on your GitHub account <em>and</em> saves its address under the nickname <code>origin</code>.</p></div><div class="code bash"><div class="code-head"><span>🍎 Mac · 🪟 Windows · same on both · type in VS Code&#x27;s terminal</span><button class="copy" type="button">Copy</button></div><pre><code>gh repo create my-calc --public --source=. --remote=origin</code></pre></div><div class="code out"><div class="code-head"><span>What you&#x27;ll see (your IDs, dates and paths will differ)</span></div><pre><code>✓ Created repository your-username/my-calc on GitHub
+  https://github.com/your-username/my-calc
+✓ Added remote https://github.com/your-username/my-calc.git</code></pre></div><div class="warn">⚠️ <em>Name already exists on this account</em>? You created it before. Use <code>git remote add origin &lt;url&gt;</code> instead.</div><details class="vars" open><summary>Variations</summary><table><tr><td><button class="chip" type="button" title="Click to copy">gh repo create my-calc --private --source=. --remote=origin</button></td><td>private: only you (and people you invite) can see it</td></tr><tr><td><button class="chip" type="button" title="Click to copy">git remote add origin https://github.com/your-username/my-calc.git</button></td><td>the other way: first click New repository on github.com, then run this</td></tr></table></details></section>
+<section class="card" id="s10"><div class="card-head"><span class="badge">10</span><h3>git remote -v: origin is set</h3></div><div class="say"><p>Now the repo knows GitHub's address. <code>fetch</code> = where we download from, <code>push</code> = where we upload to.</p></div><div class="code bash"><div class="code-head"><span>🍎 Mac · 🪟 Windows · same on both · type in VS Code&#x27;s terminal</span><button class="copy" type="button">Copy</button></div><pre><code>git remote -v</code></pre></div><div class="code out"><div class="code-head"><span>What you&#x27;ll see (your IDs, dates and paths will differ)</span></div><pre><code>origin	https://github.com/your-username/my-calc.git (fetch)
+origin	https://github.com/your-username/my-calc.git (push)</code></pre></div></section>
+<section class="card" id="s11"><div class="card-head"><span class="badge">11</span><h3>git push -u origin main: upload your commits</h3></div><div class="say"><p>The GitHub repo is still empty. <code>git push</code> sends your commits up. <code>-u</code> (first time only) links your <code>main</code> to GitHub's <code>main</code>, so later you can just type <code>git push</code>.</p></div><div class="code bash"><div class="code-head"><span>🍎 Mac · 🪟 Windows · same on both · type in VS Code&#x27;s terminal</span><button class="copy" type="button">Copy</button></div><pre><code>git push -u origin main</code></pre></div><div class="code out"><div class="code-head"><span>What you&#x27;ll see (your IDs, dates and paths will differ)</span></div><pre><code>To https://github.com/your-username/my-calc.git
+ * [new branch]      main -&gt; main
+branch &#x27;main&#x27; set up to track &#x27;origin/main&#x27;.</code></pre></div><div class="checkpoint"><div class="cp-title">✅ CHECKPOINT</div>The last line says <strong>branch 'main' set up to track 'origin/main'</strong>.</div></section>
+<section class="card" id="s12"><div class="card-head"><span class="badge">12</span><h3>See it on GitHub</h3></div><div class="say"><p>Open your repo in the browser: your files and all your commits are there.</p></div><div class="code bash"><div class="code-head"><span>🍎 Mac · 🪟 Windows · same on both · type in VS Code&#x27;s terminal</span><button class="copy" type="button">Copy</button></div><pre><code>gh repo view --web</code></pre></div><div class="code out"><div class="code-head"><span>What you&#x27;ll see (your IDs, dates and paths will differ)</span></div><pre><code>Opening https://github.com/your-username/my-calc in your browser.</code></pre></div><div class="checkpoint"><div class="cp-title">✅ CHECKPOINT</div>Your browser shows <strong>your-username/my-calc</strong> with <code>calc.py</code> and the other files. Click the <strong>commits</strong> link: same history as <code>git log</code>.</div><details class="vars" open><summary>Variations</summary><table><tr><td><button class="chip" type="button" title="Click to copy">gh repo view</button></td><td>show the repo's description and README in the terminal</td></tr></table></details></section>
+<section class="card" id="s13"><div class="card-head"><span class="badge">13</span><h3>git status: in sync with GitHub</h3></div><div class="say"><p><code>git status</code> now also compares you with GitHub: <em>up to date with 'origin/main'</em>.</p></div><div class="code bash"><div class="code-head"><span>🍎 Mac · 🪟 Windows · same on both · type in VS Code&#x27;s terminal</span><button class="copy" type="button">Copy</button></div><pre><code>git status</code></pre></div><div class="code out"><div class="code-head"><span>What you&#x27;ll see (your IDs, dates and paths will differ)</span></div><pre><code>On branch main
+Your branch is up to date with &#x27;origin/main&#x27;.
+
+nothing to commit, working tree clean</code></pre></div></section>
+<h2 class="phase-title">Part 3 · Push a change</h2>
+<section class="card" id="s14"><div class="card-head"><span class="badge">14</span><h3>Make a change in VS Code</h3></div><div class="say"><p>Add a <code>multiply</code> function to <code>calc.py</code>: replace the contents with the code below and save.</p></div><div class="ide"><div class="ide-title">🧑‍💻 In VS Code</div><ol><li>Open <code>calc.py</code>, select all (<kbd>Cmd</kbd>/<kbd>Ctrl</kbd>+<kbd>A</kbd>), paste the code below.</li><li>Save: <kbd>Cmd</kbd>+<kbd>S</kbd> (Mac) or <kbd>Ctrl</kbd>+<kbd>S</kbd> (Windows).</li></ol></div><div class="code python"><div class="code-head"><span>calc.py  ·  paste this into VS Code, then save</span><button class="copy" type="button">Copy</button></div><pre><code># calc.py - a tiny calculator
+
+
+def add(a, b):
+    return a + b
+
+
+def subtract(a, b):
+    return a - b
+
+
+def multiply(a, b):
+    return a * b
+
+
+print(&quot;2 + 3 =&quot;, add(2, 3))
+print(&quot;5 - 2 =&quot;, subtract(5, 2))
+print(&quot;4 * 6 =&quot;, multiply(4, 6))</code></pre></div><div class="extra check"><div class="extra-title">🔎 Optional check</div><div class="os-grid"><div class="code bash"><div class="code-head"><span>🍎 Mac (Terminal / zsh)</span><button class="copy" type="button">Copy</button></div><pre><code>python3 calc.py</code></pre></div><div class="code bash"><div class="code-head"><span>🪟 Windows (PowerShell)</span><button class="copy" type="button">Copy</button></div><pre><code>python calc.py</code></pre></div></div><div class="code out"><div class="code-head"><span>What you&#x27;ll see (your IDs, dates and paths will differ)</span></div><pre><code>2 + 3 = 5
+5 - 2 = 3
+4 * 6 = 24</code></pre></div></div></section>
+<section class="card" id="s15"><div class="card-head"><span class="badge">15</span><h3>git add and git commit</h3></div><div class="say"><p>Save the change locally, as usual. Committing never talks to GitHub.</p></div><div class="code bash"><div class="code-head"><span>🍎 Mac · 🪟 Windows · same on both · type in VS Code&#x27;s terminal</span><button class="copy" type="button">Copy</button></div><pre><code>git add calc.py
+git commit -m &quot;Add multiply()&quot;</code></pre></div><div class="code out"><div class="code-head"><span>What you&#x27;ll see (your IDs, dates and paths will differ)</span></div><pre><code>$ git add calc.py
+
+
+$ git commit -m &quot;Add multiply()&quot;
+[main 6f70235] Add multiply()
+ 1 file changed, 5 insertions(+)</code></pre></div></section>
+<section class="card" id="s16"><div class="card-head"><span class="badge">16</span><h3>git status: ahead of GitHub</h3></div><div class="say"><p>Git now says you're <strong>ahead of 'origin/main' by 1 commit</strong>: your computer has a commit GitHub doesn't.</p></div><div class="code bash"><div class="code-head"><span>🍎 Mac · 🪟 Windows · same on both · type in VS Code&#x27;s terminal</span><button class="copy" type="button">Copy</button></div><pre><code>git status</code></pre></div><div class="code out"><div class="code-head"><span>What you&#x27;ll see (your IDs, dates and paths will differ)</span></div><pre><code>On branch main
+Your branch is ahead of &#x27;origin/main&#x27; by 1 commit.
+  (use &quot;git push&quot; to publish your local commits)
+
+nothing to commit, working tree clean</code></pre></div><div class="checkpoint"><div class="cp-title">✅ CHECKPOINT</div><strong>Your branch is ahead of 'origin/main' by 1 commit.</strong></div></section>
+<section class="card" id="s17"><div class="card-head"><span class="badge">17</span><h3>git push</h3></div><div class="say"><p>Send it up. Thanks to <code>-u</code> earlier, plain <code>git push</code> is enough.</p></div><div class="code bash"><div class="code-head"><span>🍎 Mac · 🪟 Windows · same on both · type in VS Code&#x27;s terminal</span><button class="copy" type="button">Copy</button></div><pre><code>git push</code></pre></div><div class="code out"><div class="code-head"><span>What you&#x27;ll see (your IDs, dates and paths will differ)</span></div><pre><code>To https://github.com/your-username/my-calc.git
+   f78076f..6f70235  main -&gt; main</code></pre></div><div class="extra check"><div class="extra-title">🔎 Optional check</div><div class="code bash"><div class="code-head"><span>🍎 Mac · 🪟 Windows · same on both · type in VS Code&#x27;s terminal</span><button class="copy" type="button">Copy</button></div><pre><code>git status</code></pre></div><div class="code out"><div class="code-head"><span>What you&#x27;ll see (your IDs, dates and paths will differ)</span></div><pre><code>On branch main
+Your branch is up to date with &#x27;origin/main&#x27;.
+
+nothing to commit, working tree clean</code></pre></div></div></section>
+<section class="card" id="s18"><div class="card-head"><span class="badge">18</span><h3>git log --oneline: origin/main moved</h3></div><div class="say"><p><code>origin/main</code> is your computer's note of where GitHub's <code>main</code> is. After the push it sits on the same commit as <code>main</code>.</p></div><div class="code bash"><div class="code-head"><span>🍎 Mac · 🪟 Windows · same on both · type in VS Code&#x27;s terminal</span><button class="copy" type="button">Copy</button></div><pre><code>git log --oneline -3</code></pre></div><div class="code out"><div class="code-head"><span>What you&#x27;ll see (your IDs, dates and paths will differ)</span></div><pre><code>6f70235 (HEAD -&gt; main, origin/main) Add multiply()
+f78076f (feature-power) Add cube()
+a5bf5bc Add circle_area()</code></pre></div></section>
+<h2 class="phase-title">Part 4 · Get changes from GitHub</h2>
+<section class="card" id="s19"><div class="card-head"><span class="badge">19</span><h3>Add a README on github.com</h3></div><div class="say"><p>Now make a change <strong>on GitHub</strong>, so GitHub has a commit your computer doesn't.</p></div><div class="web"><div class="web-title">🌐 On github.com</div><ol><li>On your repo page, click <strong>Add a README</strong>.</li><li>Type the text below.</li><li>Click <strong>Commit changes…</strong> → <strong>Commit changes</strong>.</li></ol></div><div class="code bash"><div class="code-head"><span>README.md  ·  type this on github.com</span><button class="copy" type="button">Copy</button></div><pre><code># my-calc
+
+A tiny Python calculator, built while learning Git and GitHub.</code></pre></div></section>
+<section class="card" id="s20"><div class="card-head"><span class="badge">20</span><h3>git fetch: download, but don't change anything yet</h3></div><div class="say"><p><code>git fetch</code> downloads GitHub's new commits but doesn't touch your files or your branch. It only updates <code>origin/main</code>.</p></div><div class="code bash"><div class="code-head"><span>🍎 Mac · 🪟 Windows · same on both · type in VS Code&#x27;s terminal</span><button class="copy" type="button">Copy</button></div><pre><code>git fetch</code></pre></div><div class="code out"><div class="code-head"><span>What you&#x27;ll see (your IDs, dates and paths will differ)</span></div><pre><code>From https://github.com/your-username/my-calc
+   6f70235..810c375  main       -&gt; origin/main</code></pre></div></section>
+<section class="card" id="s21"><div class="card-head"><span class="badge">21</span><h3>git status: behind GitHub</h3></div><div class="say"><p>Now Git knows GitHub is one commit ahead of you.</p></div><div class="code bash"><div class="code-head"><span>🍎 Mac · 🪟 Windows · same on both · type in VS Code&#x27;s terminal</span><button class="copy" type="button">Copy</button></div><pre><code>git status</code></pre></div><div class="code out"><div class="code-head"><span>What you&#x27;ll see (your IDs, dates and paths will differ)</span></div><pre><code>On branch main
+Your branch is behind &#x27;origin/main&#x27; by 1 commit, and can be fast-forwarded.
+  (use &quot;git pull&quot; to update your local branch)
+
+nothing to commit, working tree clean</code></pre></div><div class="checkpoint"><div class="cp-title">✅ CHECKPOINT</div><strong>Your branch is behind 'origin/main' by 1 commit, and can be fast-forwarded.</strong></div></section>
+<section class="card" id="s22"><div class="card-head"><span class="badge">22</span><h3>git log --oneline --all: see the new commit</h3></div><div class="say"><p><code>--all</code> includes <code>origin/main</code>. The README commit is there, ahead of your <code>main</code>.</p></div><div class="code bash"><div class="code-head"><span>🍎 Mac · 🪟 Windows · same on both · type in VS Code&#x27;s terminal</span><button class="copy" type="button">Copy</button></div><pre><code>git log --oneline --all -3</code></pre></div><div class="code out"><div class="code-head"><span>What you&#x27;ll see (your IDs, dates and paths will differ)</span></div><pre><code>810c375 (origin/main, origin/HEAD) Create README.md
+6f70235 (HEAD -&gt; main) Add multiply()
+f78076f (feature-power) Add cube()</code></pre></div></section>
+<section class="card" id="s23"><div class="card-head"><span class="badge">23</span><h3>git pull: bring it down</h3></div><div class="say"><p><code>git pull</code> = <code>git fetch</code> + merge. Your <code>main</code> moves forward and <code>README.md</code> appears in VS Code. Make it a habit: <strong>pull before you start working</strong>.</p></div><div class="code bash"><div class="code-head"><span>🍎 Mac · 🪟 Windows · same on both · type in VS Code&#x27;s terminal</span><button class="copy" type="button">Copy</button></div><pre><code>git pull</code></pre></div><div class="code out"><div class="code-head"><span>What you&#x27;ll see (your IDs, dates and paths will differ)</span></div><pre><code>Updating 6f70235..810c375
+Fast-forward
+ README.md | 3 +++
+ 1 file changed, 3 insertions(+)
+ create mode 100644 README.md</code></pre></div><div class="checkpoint"><div class="cp-title">✅ CHECKPOINT</div><code>README.md</code> is now in your folder and in VS Code's Explorer.</div><div class="extra check"><div class="extra-title">🔎 Optional check</div><div class="os-grid"><div class="code bash"><div class="code-head"><span>🍎 Mac (Terminal / zsh)</span><button class="copy" type="button">Copy</button></div><pre><code>ls</code></pre></div><div class="code bash"><div class="code-head"><span>🪟 Windows (PowerShell)</span><button class="copy" type="button">Copy</button></div><pre><code>dir</code></pre></div></div><div class="os-grid"><div class="code out"><div class="code-head"><span>What you&#x27;ll see on 🍎 Mac</span></div><pre><code>calc.py
+convert.py
+cube.py
+geometry.py
+main.py
+power.py
+README.md
+stats.py
+test_calc.py
+utils.py</code></pre></div><div class="code out"><div class="code-head"><span>What you&#x27;ll see on 🪟 Windows</span></div><pre><code>
+    Directory: C:\Users\you\my-calc
+
+Mode                 LastWriteTime         Length Name
+----                 -------------         ------ ----
+-a----          10/10/2026  10:00 AM            238 calc.py
+-a----          10/10/2026  10:00 AM            123 convert.py
+-a----          10/10/2026  10:00 AM            111 cube.py
+-a----          10/10/2026  10:00 AM            118 geometry.py
+-a----          10/10/2026  10:00 AM             95 main.py
+-a----          10/10/2026  10:00 AM            120 power.py
+-a----          10/10/2026  10:00 AM             74 README.md
+-a----          10/10/2026  10:00 AM            142 stats.py
+-a----          10/10/2026  10:00 AM             99 test_calc.py
+-a----          10/10/2026  10:00 AM            112 utils.py</code></pre></div></div></div><details class="vars" open><summary>Variations</summary><table><tr><td><button class="chip" type="button" title="Click to copy">git pull --rebase</button></td><td>fetch, then rebase your local commits on top</td></tr><tr><td><button class="chip" type="button" title="Click to copy">git pull origin main</button></td><td>say exactly which remote and branch</td></tr></table></details></section>
+<h2 class="phase-title">Part 5 · Clone</h2>
+<section class="card" id="s24"><div class="card-head"><span class="badge">24</span><h3>Clone your repo into a second folder</h3></div><div class="say"><p><code>gh repo clone</code> downloads a whole repo by name, with no URL to copy. Pretend you're on a new laptop: make a second copy next to <code>my-calc</code>.</p></div><div class="code bash"><div class="code-head"><span>🍎 Mac · 🪟 Windows · same on both · type in VS Code&#x27;s terminal</span><button class="copy" type="button">Copy</button></div><pre><code>cd ..
+gh repo clone your-username/my-calc my-calc-copy</code></pre></div><div class="code out"><div class="code-head"><span>What you&#x27;ll see (your IDs, dates and paths will differ)</span></div><pre><code>$ cd ..
+
+
+$ gh repo clone your-username/my-calc my-calc-copy
+Cloning into &#x27;my-calc-copy&#x27;...
+done.</code></pre></div><details class="vars" open><summary>Variations</summary><table><tr><td><button class="chip" type="button" title="Click to copy">git clone https://github.com/your-username/my-calc.git my-calc-copy</button></td><td>the plain-git way (URL from the green Code button)</td></tr><tr><td><button class="chip" type="button" title="Click to copy">gh repo clone octocat/Spoon-Knife</button></td><td>clone anyone's public repo by name</td></tr></table></details></section>
+<section class="card" id="s25"><div class="card-head"><span class="badge">25</span><h3>Look inside the copy</h3></div><div class="say"><p>The copy has every file and the <strong>whole history</strong>, and <code>origin</code> is already set: cloning does that for you.</p></div><div class="code bash"><div class="code-head"><span>🍎 Mac · 🪟 Windows · same on both · type in VS Code&#x27;s terminal</span><button class="copy" type="button">Copy</button></div><pre><code>cd my-calc-copy
+git log --oneline -3
+git remote -v</code></pre></div><div class="code out"><div class="code-head"><span>What you&#x27;ll see (your IDs, dates and paths will differ)</span></div><pre><code>$ cd my-calc-copy
+
+
+$ git log --oneline -3
+810c375 (HEAD -&gt; main, origin/main, origin/HEAD) Create README.md
+6f70235 Add multiply()
+f78076f Add cube()
+
+$ git remote -v
+origin	https://github.com/your-username/my-calc.git (fetch)
+origin	https://github.com/your-username/my-calc.git (push)</code></pre></div></section>
+<section class="card" id="s26"><div class="card-head"><span class="badge">26</span><h3>Go back to my-calc</h3></div><div class="say"><p>We'll keep working in the original folder. (You can delete <code>my-calc-copy</code> whenever you like: it's just a copy.)</p></div><div class="code bash"><div class="code-head"><span>🍎 Mac · 🪟 Windows · same on both · type in VS Code&#x27;s terminal</span><button class="copy" type="button">Copy</button></div><pre><code>cd ../my-calc</code></pre></div><div class="silent">No output: in the terminal, silence usually means it worked.</div></section>
+<h2 class="phase-title">Part 6 · A pull request, from the terminal</h2>
+<section class="card" id="s27"><div class="card-head"><span class="badge">27</span><h3>Start from the latest main</h3></div><div class="say"><p>Before any new work: be on <code>main</code> and pull.</p></div><div class="code bash"><div class="code-head"><span>🍎 Mac · 🪟 Windows · same on both · type in VS Code&#x27;s terminal</span><button class="copy" type="button">Copy</button></div><pre><code>git switch main
+git pull</code></pre></div><div class="code out"><div class="code-head"><span>What you&#x27;ll see (your IDs, dates and paths will differ)</span></div><pre><code>$ git switch main
+Already on &#x27;main&#x27;
+Your branch is up to date with &#x27;origin/main&#x27;.
+
+$ git pull
+Already up to date.</code></pre></div></section>
+<section class="card" id="s28"><div class="card-head"><span class="badge">28</span><h3>git switch -c add-divide: a branch for the change</h3></div><div class="say"><p>Every change gets its own branch. <code>-c</code> creates it and switches to it.</p></div><div class="code bash"><div class="code-head"><span>🍎 Mac · 🪟 Windows · same on both · type in VS Code&#x27;s terminal</span><button class="copy" type="button">Copy</button></div><pre><code>git switch -c add-divide</code></pre></div><div class="code out"><div class="code-head"><span>What you&#x27;ll see (your IDs, dates and paths will differ)</span></div><pre><code>Switched to a new branch &#x27;add-divide&#x27;</code></pre></div></section>
+<section class="card" id="s29"><div class="card-head"><span class="badge">29</span><h3>Add divide() in VS Code</h3></div><div class="say"><p>Add a <code>divide</code> function to <code>calc.py</code>: replace the contents with the code below and save.</p></div><div class="ide"><div class="ide-title">🧑‍💻 In VS Code</div><ol><li>Open <code>calc.py</code>, select all, paste the code below.</li><li>Save: <kbd>Cmd</kbd>+<kbd>S</kbd> (Mac) or <kbd>Ctrl</kbd>+<kbd>S</kbd> (Windows).</li></ol></div><div class="code python"><div class="code-head"><span>calc.py  ·  paste this into VS Code, then save</span><button class="copy" type="button">Copy</button></div><pre><code># calc.py - a tiny calculator
+
+
+def add(a, b):
+    return a + b
+
+
+def subtract(a, b):
+    return a - b
+
+
+def multiply(a, b):
+    return a * b
+
+
+def divide(a, b):
+    return a / b
+
+
+print(&quot;2 + 3 =&quot;, add(2, 3))
+print(&quot;5 - 2 =&quot;, subtract(5, 2))
+print(&quot;4 * 6 =&quot;, multiply(4, 6))
+print(&quot;9 / 3 =&quot;, divide(9, 3))</code></pre></div><div class="extra check"><div class="extra-title">🔎 Optional check</div><div class="os-grid"><div class="code bash"><div class="code-head"><span>🍎 Mac (Terminal / zsh)</span><button class="copy" type="button">Copy</button></div><pre><code>python3 calc.py</code></pre></div><div class="code bash"><div class="code-head"><span>🪟 Windows (PowerShell)</span><button class="copy" type="button">Copy</button></div><pre><code>python calc.py</code></pre></div></div><div class="code out"><div class="code-head"><span>What you&#x27;ll see (your IDs, dates and paths will differ)</span></div><pre><code>2 + 3 = 5
+5 - 2 = 3
+4 * 6 = 24
+9 / 3 = 3.0</code></pre></div></div></section>
+<section class="card" id="s30"><div class="card-head"><span class="badge">30</span><h3>Commit on the branch</h3></div><div class="say"><p>Stage and commit, as always.</p></div><div class="code bash"><div class="code-head"><span>🍎 Mac · 🪟 Windows · same on both · type in VS Code&#x27;s terminal</span><button class="copy" type="button">Copy</button></div><pre><code>git add calc.py
+git commit -m &quot;Add divide()&quot;</code></pre></div><div class="code out"><div class="code-head"><span>What you&#x27;ll see (your IDs, dates and paths will differ)</span></div><pre><code>$ git add calc.py
+
+
+$ git commit -m &quot;Add divide()&quot;
+[add-divide 841f82f] Add divide()
+ 1 file changed, 5 insertions(+)</code></pre></div></section>
+<section class="card" id="s31"><div class="card-head"><span class="badge">31</span><h3>git push -u origin add-divide: push the branch</h3></div><div class="say"><p>Push the <strong>branch</strong> (not main). GitHub even prints a link to open a pull request for it.</p></div><div class="code bash"><div class="code-head"><span>🍎 Mac · 🪟 Windows · same on both · type in VS Code&#x27;s terminal</span><button class="copy" type="button">Copy</button></div><pre><code>git push -u origin add-divide</code></pre></div><div class="code out"><div class="code-head"><span>What you&#x27;ll see (your IDs, dates and paths will differ)</span></div><pre><code>remote: 
+remote: Create a pull request for &#x27;add-divide&#x27; on GitHub by visiting:
+remote:      https://github.com/your-username/my-calc/pull/new/add-divide
+remote: 
+To https://github.com/your-username/my-calc.git
+ * [new branch]      add-divide -&gt; add-divide
+branch &#x27;add-divide&#x27; set up to track &#x27;origin/add-divide&#x27;.</code></pre></div></section>
+<section class="card" id="s32"><div class="card-head"><span class="badge">32</span><h3>gh pr create --fill: open the pull request</h3></div><div class="say"><p>A <strong>pull request</strong> (PR) asks: <em>please review my branch and merge it into main</em>. <code>--fill</code> uses your commit message as the title and description.</p></div><div class="code bash"><div class="code-head"><span>🍎 Mac · 🪟 Windows · same on both · type in VS Code&#x27;s terminal</span><button class="copy" type="button">Copy</button></div><pre><code>gh pr create --fill</code></pre></div><div class="code out"><div class="code-head"><span>What you&#x27;ll see (your IDs, dates and paths will differ)</span></div><pre><code>Creating pull request for add-divide into main in your-username/my-calc
+
+https://github.com/your-username/my-calc/pull/1</code></pre></div><details class="vars" open><summary>Variations</summary><table><tr><td><button class="chip" type="button" title="Click to copy">gh pr create --title &quot;Add divide&quot; --body &quot;Adds a divide function&quot;</button></td><td>write your own title and description</td></tr><tr><td><button class="chip" type="button" title="Click to copy">gh pr create</button></td><td>no flags: gh asks you step by step</td></tr><tr><td><button class="chip" type="button" title="Click to copy">gh pr create --web</button></td><td>open the PR form in the browser instead</td></tr></table></details></section>
+<section class="card" id="s33"><div class="card-head"><span class="badge">33</span><h3>gh pr list: see open PRs</h3></div><div class="say"><p><code>#1</code> is the PR's number. You'll use it in the next commands.</p></div><div class="code bash"><div class="code-head"><span>🍎 Mac · 🪟 Windows · same on both · type in VS Code&#x27;s terminal</span><button class="copy" type="button">Copy</button></div><pre><code>gh pr list</code></pre></div><div class="code out"><div class="code-head"><span>What you&#x27;ll see (your IDs, dates and paths will differ)</span></div><pre><code>Showing 1 of 1 open pull request in your-username/my-calc
+
+ID  TITLE         BRANCH      CREATED AT
+#1  Add divide()  add-divide  about 1 minute ago</code></pre></div><details class="vars" open><summary>Variations</summary><table><tr><td><button class="chip" type="button" title="Click to copy">gh pr status</button></td><td>your PRs, and PRs waiting for your review</td></tr></table></details></section>
+<section class="card" id="s34"><div class="card-head"><span class="badge">34</span><h3>gh pr view --web: look at it on GitHub</h3></div><div class="say"><p>Open the PR in the browser. The <strong>Files changed</strong> tab shows exactly what you changed, line by line.</p></div><div class="code bash"><div class="code-head"><span>🍎 Mac · 🪟 Windows · same on both · type in VS Code&#x27;s terminal</span><button class="copy" type="button">Copy</button></div><pre><code>gh pr view 1 --web</code></pre></div><div class="code out"><div class="code-head"><span>What you&#x27;ll see (your IDs, dates and paths will differ)</span></div><pre><code>Opening https://github.com/your-username/my-calc/pull/1 in your browser.</code></pre></div><details class="vars" open><summary>Variations</summary><table><tr><td><button class="chip" type="button" title="Click to copy">gh pr view 1</button></td><td>read the PR in the terminal</td></tr><tr><td><button class="chip" type="button" title="Click to copy">gh pr diff 1</button></td><td>see its changes in the terminal</td></tr></table></details></section>
+<section class="card" id="s35"><div class="card-head"><span class="badge">35</span><h3>gh pr review: leave a review</h3></div><div class="say"><p>Working with a partner? They review your PR. Working alone? You can still <strong>comment</strong> on your own PR (GitHub doesn't let you <em>approve</em> your own).</p></div><div class="code bash"><div class="code-head"><span>🍎 Mac · 🪟 Windows · same on both · type in VS Code&#x27;s terminal</span><button class="copy" type="button">Copy</button></div><pre><code>gh pr review 1 --comment --body &quot;Checked: 9 / 3 = 3.0&quot;</code></pre></div><div class="code out"><div class="code-head"><span>What you&#x27;ll see (your IDs, dates and paths will differ)</span></div><pre><code>- Reviewed pull request your-username/my-calc#1</code></pre></div><details class="vars" open><summary>Variations</summary><table><tr><td><button class="chip" type="button" title="Click to copy">gh pr review 1 --approve</button></td><td>partner: approve it</td></tr><tr><td><button class="chip" type="button" title="Click to copy">gh pr review 1 --request-changes --body &quot;Handle divide by zero?&quot;</button></td><td>partner: ask for changes</td></tr><tr><td><button class="chip" type="button" title="Click to copy">gh pr checkout 1</button></td><td>partner: download the PR's branch to try it locally</td></tr></table></details></section>
+<section class="card" id="s36"><div class="card-head"><span class="badge">36</span><h3>gh pr merge: merge it into main</h3></div><div class="say"><p>Merge the PR on GitHub and delete its branch, all from the terminal. gh also switches you back to <code>main</code> on your computer.</p></div><div class="code bash"><div class="code-head"><span>🍎 Mac · 🪟 Windows · same on both · type in VS Code&#x27;s terminal</span><button class="copy" type="button">Copy</button></div><pre><code>gh pr merge 1 --merge --delete-branch</code></pre></div><div class="code out"><div class="code-head"><span>What you&#x27;ll see (your IDs, dates and paths will differ)</span></div><pre><code>✓ Merged pull request your-username/my-calc#1 (Add divide())
+✓ Deleted local branch add-divide and switched to branch main
+✓ Deleted remote branch add-divide</code></pre></div><details class="vars" open><summary>Variations</summary><table><tr><td><button class="chip" type="button" title="Click to copy">gh pr merge 1 --squash --delete-branch</button></td><td>squash the branch's commits into one</td></tr><tr><td><button class="chip" type="button" title="Click to copy">gh pr merge 1 --rebase --delete-branch</button></td><td>replay the commits on main, no merge commit</td></tr></table></details></section>
+<section class="card" id="s37"><div class="card-head"><span class="badge">37</span><h3>git pull: get the merged work</h3></div><div class="say"><p>The merge happened <strong>on GitHub</strong>. Pull to bring it to your computer, then look at the history.</p></div><div class="code bash"><div class="code-head"><span>🍎 Mac · 🪟 Windows · same on both · type in VS Code&#x27;s terminal</span><button class="copy" type="button">Copy</button></div><pre><code>git pull
+git log --oneline --graph -4</code></pre></div><div class="code out"><div class="code-head"><span>What you&#x27;ll see (your IDs, dates and paths will differ)</span></div><pre><code>$ git pull
+Updating 810c375..a2ac485
+Fast-forward
+ calc.py | 5 +++++
+ 1 file changed, 5 insertions(+)
+
+$ git log --oneline --graph -4
+*   a2ac485 (HEAD -&gt; main, origin/main, origin/HEAD) Merge pull request #1 from your-username/add-divide
+|\  
+| * 841f82f Add divide()
+|/  
+* 810c375 Create README.md
+* 6f70235 Add multiply()</code></pre></div><div class="checkpoint"><div class="cp-title">✅ CHECKPOINT</div><code>git log</code> shows <em>Merge pull request #1</em>, and <code>git branch</code> no longer lists <code>add-divide</code>.</div><div class="extra check"><div class="extra-title">🔎 Optional check</div><div class="code bash"><div class="code-head"><span>🍎 Mac · 🪟 Windows · same on both · type in VS Code&#x27;s terminal</span><button class="copy" type="button">Copy</button></div><pre><code>git branch</code></pre></div><div class="code out"><div class="code-head"><span>What you&#x27;ll see (your IDs, dates and paths will differ)</span></div><pre><code>  feature-power
+* main</code></pre></div></div></section>
+<h2 class="phase-title">Part 7 · When a push is rejected</h2>
+<section class="card" id="s38"><div class="card-head"><span class="badge">38</span><h3>Edit calc.py on github.com</h3></div><div class="say"><p>Real life: someone else (or you, on the website) changes GitHub while you work locally. Let's cause that on purpose.</p></div><div class="web"><div class="web-title">🌐 On github.com</div><ol><li>Open <code>calc.py</code> on your repo page and click the ✏️ <strong>pencil</strong> (Edit).</li><li>Change the first line to <code># calc.py - a tiny calculator (now on GitHub!)</code>.</li><li>Click <strong>Commit changes…</strong> → <strong>Commit changes</strong>.</li></ol></div></section>
+<section class="card" id="s39"><div class="card-head"><span class="badge">39</span><h3>Meanwhile, change a different file locally</h3></div><div class="say"><p>Without pulling, edit <code>utils.py</code> in VS Code: add a line at the end, save, and commit.</p></div><div class="ide"><div class="ide-title">🧑‍💻 In VS Code</div><ol><li>Open <code>utils.py</code> and add a last line: <code># more helpers coming soon</code></li><li>Save: <kbd>Cmd</kbd>+<kbd>S</kbd> (Mac) or <kbd>Ctrl</kbd>+<kbd>S</kbd> (Windows).</li></ol></div><div class="code bash"><div class="code-head"><span>🍎 Mac · 🪟 Windows · same on both · type in VS Code&#x27;s terminal</span><button class="copy" type="button">Copy</button></div><pre><code>git commit -am &quot;Add a note to utils&quot;</code></pre></div><div class="code out"><div class="code-head"><span>What you&#x27;ll see (your IDs, dates and paths will differ)</span></div><pre><code>[main 61af4a8] Add a note to utils
+ 1 file changed, 1 insertion(+)</code></pre></div></section>
+<section class="card" id="s40"><div class="card-head"><span class="badge">40</span><h3>git push: rejected!</h3></div><div class="say"><p>GitHub has a commit you don't have, so it refuses your push rather than lose that commit. This is normal and harmless. The fix: pull first.</p></div><div class="code bash"><div class="code-head"><span>🍎 Mac · 🪟 Windows · same on both · type in VS Code&#x27;s terminal</span><button class="copy" type="button">Copy</button></div><pre><code>git push</code></pre></div><div class="code out"><div class="code-head"><span>What you&#x27;ll see (your IDs, dates and paths will differ)</span></div><pre><code>To https://github.com/your-username/my-calc.git
+ ! [rejected]        main -&gt; main (fetch first)
+error: failed to push some refs to &#x27;https://github.com/your-username/my-calc.git&#x27;
+hint: Updates were rejected because the remote contains work that you do not
+hint: have locally. This is usually caused by another repository pushing to
+hint: the same ref. If you want to integrate the remote changes, use
+hint: &#x27;git pull&#x27; before pushing again.
+hint: See the &#x27;Note about fast-forwards&#x27; in &#x27;git push --help&#x27; for details.</code></pre></div><div class="warn">⚠️ Never use <code>git push --force</code> to get around this: it would delete the commit made on GitHub.</div></section>
+<section class="card" id="s41"><div class="card-head"><span class="badge">41</span><h3>git pull: combine both changes</h3></div><div class="say"><p>Git downloads GitHub's commit and <strong>merges</strong> it with yours (thanks to the <code>pull.rebase false</code> setting from step 6). Different files changed, so there's no conflict.</p><p>Git may open an editor for the merge message: close the VS Code tab, or in Vim press Esc, type <code>:wq</code>, Enter.</p></div><div class="code bash"><div class="code-head"><span>🍎 Mac · 🪟 Windows · same on both · type in VS Code&#x27;s terminal</span><button class="copy" type="button">Copy</button></div><pre><code>git pull</code></pre></div><div class="code out"><div class="code-head"><span>What you&#x27;ll see (your IDs, dates and paths will differ)</span></div><pre><code>From https://github.com/your-username/my-calc
+   a2ac485..ef2f2ce  main       -&gt; origin/main
+Merge made by the &#x27;ort&#x27; strategy.
+ calc.py | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)</code></pre></div><div class="note">💡 Skipped step 6? You'll see <em>fatal: Need to specify how to reconcile divergent branches</em>. Run <code>git config --global pull.rebase false</code>, then <code>git pull</code> again.</div></section>
+<section class="card" id="s42"><div class="card-head"><span class="badge">42</span><h3>git push: accepted now</h3></div><div class="say"><p>You now have everything GitHub has, plus your commit and the merge commit. The push goes through.</p></div><div class="code bash"><div class="code-head"><span>🍎 Mac · 🪟 Windows · same on both · type in VS Code&#x27;s terminal</span><button class="copy" type="button">Copy</button></div><pre><code>git push
+git log --oneline --graph -5</code></pre></div><div class="code out"><div class="code-head"><span>What you&#x27;ll see (your IDs, dates and paths will differ)</span></div><pre><code>$ git push
+To https://github.com/your-username/my-calc.git
+   ef2f2ce..6d48f2c  main -&gt; main
+
+$ git log --oneline --graph -5
+*   6d48f2c (HEAD -&gt; main, origin/main, origin/HEAD) Merge branch &#x27;main&#x27; of https://github.com/your-username/my-calc
+|\  
+| * ef2f2ce Update calc.py
+* | 61af4a8 Add a note to utils
+|/  
+*   a2ac485 Merge pull request #1 from your-username/add-divide
+|\  
+| * 841f82f Add divide()
+|/  </code></pre></div></section>
+<h2 class="phase-title">Part 8 · Forks (someone else&#x27;s project)</h2>
+<section class="card" id="s43"><div class="card-head"><span class="badge">43</span><h3>gh repo fork: copy someone else's repo</h3></div><div class="say"><p>You can't push to other people's repos. A <strong>fork</strong> is your own copy of their repo, on your GitHub account. <code>Spoon-Knife</code> is GitHub's official practice repo for this. <code>--clone</code> also downloads your fork and sets things up.</p></div><div class="code bash"><div class="code-head"><span>🍎 Mac · 🪟 Windows · same on both · type in VS Code&#x27;s terminal</span><button class="copy" type="button">Copy</button></div><pre><code>cd ..
+gh repo fork octocat/Spoon-Knife --clone</code></pre></div><div class="code out"><div class="code-head"><span>What you&#x27;ll see (your IDs, dates and paths will differ)</span></div><pre><code>$ cd ..
+
+
+$ gh repo fork octocat/Spoon-Knife --clone
+✓ Created fork your-username/Spoon-Knife
+Cloning into &#x27;Spoon-Knife&#x27;...
+✓ Cloned fork</code></pre></div></section>
+<section class="card" id="s44"><div class="card-head"><span class="badge">44</span><h3>Two remotes: origin and upstream</h3></div><div class="say"><p>In the fork's folder, <code>origin</code> is <strong>your</strong> fork (you can push here) and <code>upstream</code> is the <strong>original</strong> (you can only pull from it). gh set both up for you.</p></div><div class="code bash"><div class="code-head"><span>🍎 Mac · 🪟 Windows · same on both · type in VS Code&#x27;s terminal</span><button class="copy" type="button">Copy</button></div><pre><code>cd Spoon-Knife
+git remote -v</code></pre></div><div class="code out"><div class="code-head"><span>What you&#x27;ll see (your IDs, dates and paths will differ)</span></div><pre><code>$ cd Spoon-Knife
+
+
+$ git remote -v
+origin    https://github.com/your-username/Spoon-Knife.git (fetch)
+origin    https://github.com/your-username/Spoon-Knife.git (push)
+upstream  https://github.com/octocat/Spoon-Knife.git (fetch)
+upstream  https://github.com/octocat/Spoon-Knife.git (push)</code></pre></div></section>
+<section class="card" id="s45"><div class="card-head"><span class="badge">45</span><h3>gh repo sync + git pull: keep your fork up to date</h3></div><div class="say"><p>When the original project changes, <code>gh repo sync</code> updates <strong>your fork on GitHub</strong> (like the <em>Sync fork</em> button). Then <code>git pull</code> brings it to your computer.</p></div><div class="code bash"><div class="code-head"><span>🍎 Mac · 🪟 Windows · same on both · type in VS Code&#x27;s terminal</span><button class="copy" type="button">Copy</button></div><pre><code>gh repo sync your-username/Spoon-Knife
+git pull</code></pre></div><div class="code out"><div class="code-head"><span>What you&#x27;ll see (your IDs, dates and paths will differ)</span></div><pre><code>$ gh repo sync your-username/Spoon-Knife
+✓ Synced the &quot;main&quot; branch from &quot;octocat/Spoon-Knife&quot; to &quot;your-username/Spoon-Knife&quot;
+
+$ git pull
+Already up to date.</code></pre></div><div class="extra tidy"><div class="extra-title">🧹 Before the next step</div><p>Go back to <code>my-calc</code> for the rest of the page.</p><div class="code bash"><div class="code-head"><span>🍎 Mac · 🪟 Windows · same on both · type in VS Code&#x27;s terminal</span><button class="copy" type="button">Copy</button></div><pre><code>cd ../my-calc</code></pre></div><div class="silent">No output: in the terminal, silence usually means it worked.</div></div><div class="note">💡 To suggest a change to the original: branch, commit, <code>git push -u origin my-branch</code>, then <code>gh pr create</code>. In a fork, gh offers to open the PR against the original repo.</div></section>
+<h2 class="phase-title">Part 9 · Watch GitHub Actions</h2>
+<section class="card" id="s46"><div class="card-head"><span class="badge">46</span><h3>Add a workflow file in VS Code</h3></div><div class="say"><p><strong>GitHub Actions</strong> runs commands for you on GitHub after every push. This workflow installs Python and runs <code>calc.py</code>: if it crashes, the run fails.</p></div><div class="ide"><div class="ide-title">🧑‍💻 In VS Code</div><ol><li>In the Explorer, click the <strong>New Folder</strong> icon and type <code>.github/workflows</code> (VS Code creates both folders).</li><li>Right-click the <code>workflows</code> folder → <strong>New File</strong> → <code>check.yml</code>.</li><li>Paste the code below. Indentation matters: use spaces, not tabs.</li><li>Save: <kbd>Cmd</kbd>+<kbd>S</kbd> (Mac) or <kbd>Ctrl</kbd>+<kbd>S</kbd> (Windows).</li></ol></div><div class="code bash"><div class="code-head"><span>check.yml  ·  paste this into VS Code, then save</span><button class="copy" type="button">Copy</button></div><pre><code>name: Check calculator
+on: [push]
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: &quot;3.12&quot;
+      - run: python calc.py</code></pre></div></section>
+<section class="card" id="s47"><div class="card-head"><span class="badge">47</span><h3>Commit and push the workflow</h3></div><div class="say"><p>Pushing the file is what switches the workflow on.</p></div><div class="code bash"><div class="code-head"><span>🍎 Mac · 🪟 Windows · same on both · type in VS Code&#x27;s terminal</span><button class="copy" type="button">Copy</button></div><pre><code>git add .github
+git commit -m &quot;Add a check workflow&quot;
+git push</code></pre></div><div class="code out"><div class="code-head"><span>What you&#x27;ll see (your IDs, dates and paths will differ)</span></div><pre><code>$ git add .github
+
+
+$ git commit -m &quot;Add a check workflow&quot;
+[main c7235e0] Add a check workflow
+ 1 file changed, 12 insertions(+)
+ create mode 100644 .github/workflows/check.yml
+
+$ git push
+To https://github.com/your-username/my-calc.git
+   6d48f2c..c7235e0  main -&gt; main</code></pre></div></section>
+<section class="card" id="s48"><div class="card-head"><span class="badge">48</span><h3>gh run list: recent runs</h3></div><div class="say"><p>Each push starts a <strong>run</strong>. ✓ = passed, X = failed, * = still running.</p></div><div class="code bash"><div class="code-head"><span>🍎 Mac · 🪟 Windows · same on both · type in VS Code&#x27;s terminal</span><button class="copy" type="button">Copy</button></div><pre><code>gh run list</code></pre></div><div class="code out"><div class="code-head"><span>What you&#x27;ll see (your IDs, dates and paths will differ)</span></div><pre><code>STATUS  TITLE                 WORKFLOW          BRANCH  EVENT  ID          ELAPSED  AGE
+✓       Add a check workflow  Check calculator  main    push   1234567890  16s      about 1 minute ago</code></pre></div></section>
+<section class="card" id="s49"><div class="card-head"><span class="badge">49</span><h3>gh run watch: follow a run live</h3></div><div class="say"><p>Watch the newest run step by step in your terminal, instead of refreshing the Actions tab.</p></div><div class="code bash"><div class="code-head"><span>🍎 Mac · 🪟 Windows · same on both · type in VS Code&#x27;s terminal</span><button class="copy" type="button">Copy</button></div><pre><code>gh run watch</code></pre></div><div class="code out"><div class="code-head"><span>What you&#x27;ll see (your IDs, dates and paths will differ)</span></div><pre><code>✓ main Check calculator · 1234567890
+Triggered via push about 1 minute ago
+
+JOBS
+✓ check in 14s (ID 9876543210)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run actions/setup-python@v5
+  ✓ Run python calc.py
+  ✓ Complete job</code></pre></div><details class="vars" open><summary>Variations</summary><table><tr><td><button class="chip" type="button" title="Click to copy">gh run view --log-failed</button></td><td>when a run fails: print only the broken steps</td></tr><tr><td><button class="chip" type="button" title="Click to copy">gh run rerun 1234567890</button></td><td>run it again</td></tr><tr><td><button class="chip" type="button" title="Click to copy">gh run view --web</button></td><td>open the run in the browser</td></tr><tr><td><button class="chip" type="button" title="Click to copy">gh workflow list</button></td><td>the workflows in this repo</td></tr></table></details></section>
+<h2 class="phase-title">Part 10 · Secrets and variables</h2>
+<section class="card" id="s50"><div class="card-head"><span class="badge">50</span><h3>gh secret set: store a secret</h3></div><div class="say"><p>Workflows sometimes need a password or API key. Those go in <strong>GitHub Secrets</strong>, never in your code. Let gh <strong>ask</strong> for the value: it's hidden as you paste and stays out of your terminal history.</p></div><div class="code bash"><div class="code-head"><span>🍎 Mac · 🪟 Windows · same on both · type in VS Code&#x27;s terminal</span><button class="copy" type="button">Copy</button></div><pre><code>gh secret set API_KEY</code></pre></div><div class="code out"><div class="code-head"><span>What you&#x27;ll see (your IDs, dates and paths will differ)</span></div><pre><code>? Paste your secret: ********************
+✓ Set Actions secret API_KEY for your-username/my-calc</code></pre></div><div class="warn">⚠️ Don't type <code>gh secret set API_KEY --body "the-real-key"</code>: the key would be saved in your terminal history.</div><div class="note">💡 A workflow reads it as <code>${{ secrets.API_KEY }}</code>. Once saved, nobody (not even you) can read a secret back: you can only replace or delete it.</div></section>
+<section class="card" id="s51"><div class="card-head"><span class="badge">51</span><h3>gh secret list</h3></div><div class="say"><p>Shows the <strong>names</strong> of your secrets, never the values.</p></div><div class="code bash"><div class="code-head"><span>🍎 Mac · 🪟 Windows · same on both · type in VS Code&#x27;s terminal</span><button class="copy" type="button">Copy</button></div><pre><code>gh secret list</code></pre></div><div class="code out"><div class="code-head"><span>What you&#x27;ll see (your IDs, dates and paths will differ)</span></div><pre><code>NAME     UPDATED
+API_KEY  less than a minute ago</code></pre></div></section>
+<section class="card" id="s52"><div class="card-head"><span class="badge">52</span><h3>gh variable set: store a setting that isn't secret</h3></div><div class="say"><p>Settings that aren't secret (like an app name) go in <strong>variables</strong>. Their values are visible. A workflow reads one as <code>${{ vars.APP_NAME }}</code>.</p></div><div class="code bash"><div class="code-head"><span>🍎 Mac · 🪟 Windows · same on both · type in VS Code&#x27;s terminal</span><button class="copy" type="button">Copy</button></div><pre><code>gh variable set APP_NAME --body &quot;my-calc&quot;
+gh variable list</code></pre></div><div class="code out"><div class="code-head"><span>What you&#x27;ll see (your IDs, dates and paths will differ)</span></div><pre><code>$ gh variable set APP_NAME --body &quot;my-calc&quot;
+✓ Created variable APP_NAME for your-username/my-calc
+
+$ gh variable list
+NAME      VALUE    UPDATED
+APP_NAME  my-calc  less than a minute ago</code></pre></div></section>
+<section class="card" id="s53"><div class="card-head"><span class="badge">53</span><h3>gh secret delete: tidy up</h3></div><div class="say"><p>This was practice, so delete the secret and the variable.</p></div><div class="code bash"><div class="code-head"><span>🍎 Mac · 🪟 Windows · same on both · type in VS Code&#x27;s terminal</span><button class="copy" type="button">Copy</button></div><pre><code>gh secret delete API_KEY
+gh variable delete APP_NAME</code></pre></div><div class="code out"><div class="code-head"><span>What you&#x27;ll see (your IDs, dates and paths will differ)</span></div><pre><code>$ gh secret delete API_KEY
+✓ Deleted Actions secret API_KEY from your-username/my-calc
+
+$ gh variable delete APP_NAME
+✓ Deleted variable APP_NAME from your-username/my-calc</code></pre></div><div class="checkpoint"><div class="cp-title">✅ CHECKPOINT</div><code>gh secret list</code> and <code>gh variable list</code> print nothing. Well done: you've used every everyday GitHub command! 🎉</div></section>
+  <footer>Every <code>git</code> command above was run for real (Git 2.50) against a local stand-in for GitHub; <code>gh</code> outputs are typical examples. Outskill AI Fellowship · by Growth School</footer>
+</main>
+</div>
+<script>
+function flash(el, label) {
+  el.classList.add("done"); const old = el.textContent; if (label) el.textContent = label;
+  setTimeout(() => { el.classList.remove("done"); if (label) el.textContent = old; }, 1200);
+}
+function copyText(text, el, label) {
+  const done = () => flash(el, label);
+  if (navigator.clipboard && window.isSecureContext !== false) {
+    navigator.clipboard.writeText(text).then(done, () => fallback(text, done));
+  } else { fallback(text, done); }
+}
+function fallback(text, done) {
+  const ta = document.createElement("textarea"); ta.value = text; ta.style.position = "fixed"; ta.style.opacity = "0";
+  document.body.appendChild(ta); ta.select(); try { document.execCommand("copy"); } catch (e) {} ta.remove(); done();
+}
+document.querySelectorAll(".copy").forEach(b => b.addEventListener("click", () => copyText(b.closest(".code").querySelector("code").innerText, b, "Copied!")));
+document.querySelectorAll(".chip").forEach(c => c.addEventListener("click", () => copyText(c.textContent, c)));
+const links = [...document.querySelectorAll("nav a")];
+const obs = new IntersectionObserver(entries => {
+  entries.forEach(en => { if (en.isIntersecting) { links.forEach(a => a.classList.toggle("active", a.getAttribute("href") === "#" + en.target.id)); } });
+}, { rootMargin: "-10% 0px -80% 0px" });
+document.querySelectorAll(".card").forEach(c => obs.observe(c));
+</script>
+</body>
+</html>
